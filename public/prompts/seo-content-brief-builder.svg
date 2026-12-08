@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <rect width="640" height="400" fill="#F8FAFC"/>
+  <rect x="64" y="38" width="512" height="324" rx="12" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+  <!-- Top search intent box -->
+  <rect x="92" y="64" width="456" height="44" rx="8" fill="#F8FAFC" stroke="#E5E7EB" stroke-width="1.5"/>
+  <circle cx="116" cy="86" r="7" stroke="#2563EB" stroke-width="2.5"/>
+  <rect x="136" y="82" width="250" height="8" rx="4" fill="#111827"/>
+  <!-- Outline hierarchy -->
+  <rect x="92" y="132" width="28" height="18" rx="4" fill="#2563EB"/>
+  <rect x="134" y="135" width="280" height="12" rx="4" fill="#111827"/>
+  <rect x="134" y="160" width="390" height="7" rx="3.5" fill="#CBD5E1"/>
+
+  <rect x="92" y="190" width="28" height="18" rx="4" fill="#EFF6FF"/>
+  <rect x="134" y="193" width="240" height="12" rx="4" fill="#111827"/>
+  <rect x="134" y="218" width="350" height="7" rx="3.5" fill="#CBD5E1"/>
+
+  <rect x="92" y="248" width="28" height="18" rx="4" fill="#ECFCCB"/>
+  <rect x="134" y="251" width="260" height="12" rx="4" fill="#111827"/>
+  <rect x="134" y="276" width="370" height="7" rx="3.5" fill="#CBD5E1"/>
+
+  <rect x="92" y="306" width="130" height="28" rx="6" fill="#F1F5F9"/>
+  <rect x="236" y="306" width="130" height="28" rx="6" fill="#F1F5F9"/>
+  <rect x="380" y="306" width="130" height="28" rx="6" fill="#ECFCCB"/>
+</svg>
