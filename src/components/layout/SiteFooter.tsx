@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandWordmark } from "@/components/ui/BrandWordmark";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 export function SiteFooter() {
   return (
@@ -43,8 +44,8 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/pdf-tools" className="inline-block py-1 hover:text-[#111827] transition-colors">
-                  PDF Tools
+                <Link href="/documents" className="inline-block py-1 hover:text-[#111827] transition-colors">
+                  Documents
                 </Link>
               </li>
               <li>
@@ -69,6 +70,14 @@ export function SiteFooter() {
                 <Link href="/contact" className="inline-block py-1 hover:text-[#111827] transition-colors">
                   Contact
                 </Link>
+              </li>
+              <li>
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="inline-block py-1 font-mono text-xs text-[#64748B] hover:text-[#111827] transition-colors break-all"
+                >
+                  {CONTACT_EMAIL}
+                </a>
               </li>
             </ul>
           </div>

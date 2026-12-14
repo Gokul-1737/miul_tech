@@ -6,7 +6,7 @@ import { ArrowRight, Code2, FileText, Search, Sparkles, Terminal, BookOpen, X } 
 import { AI_TOOLS } from "@/data/ai-tools";
 import { PROMPTS } from "@/data/prompts";
 import { GITHUB_REPOS } from "@/data/github-repos";
-import { PDF_TOOLS } from "@/data/pdf-tools";
+import { PUBLIC_DOCUMENTS } from "@/data/stored-documents";
 import { GUIDES } from "@/data/guides";
 
 interface GlobalSearchDialogProps {
@@ -20,7 +20,7 @@ interface SearchHit {
   title: string;
   subtitle: string;
   href: string;
-  group: "AI Tools" | "Prompts" | "GitHub" | "PDF Tools" | "Guides";
+  group: "AI Tools" | "Prompts" | "GitHub" | "Documents" | "Guides";
 }
 
 export function GlobalSearchDialog({
@@ -113,19 +113,19 @@ export function GlobalSearchDialog({
       }
     }
 
-    for (const pdf of PDF_TOOLS) {
+    for (const doc of PUBLIC_DOCUMENTS) {
       if (
         !q ||
-        pdf.name.toLowerCase().includes(q) ||
-        pdf.taskCategory.toLowerCase().includes(q) ||
-        pdf.shortDescription.toLowerCase().includes(q)
+        doc.title.toLowerCase().includes(q) ||
+        doc.fileName.toLowerCase().includes(q) ||
+        doc.category.toLowerCase().includes(q)
       ) {
         hits.push({
-          id: `pdf-${pdf.slug}`,
-          title: pdf.name,
-          subtitle: `${pdf.taskCategory} · ${pdf.processingMode}`,
-          href: `/pdf-tools/${pdf.slug}`,
-          group: "PDF Tools",
+          id: `doc-${doc.id}`,
+          title: doc.title,
+          subtitle: `${doc.format} · ${doc.category}`,
+          href: `/documents?view=${encodeURIComponent(doc.id)}`,
+          group: "Documents",
         });
       }
     }
@@ -159,7 +159,7 @@ export function GlobalSearchDialog({
         return <Terminal className="size-4 text-[#64748B]" aria-hidden="true" />;
       case "GitHub":
         return <Code2 className="size-4 text-[#111827]" aria-hidden="true" />;
-      case "PDF Tools":
+      case "Documents":
         return <FileText className="size-4 text-[#64748B]" aria-hidden="true" />;
       case "Guides":
         return <BookOpen className="size-4 text-[#64748B]" aria-hidden="true" />;
@@ -181,7 +181,7 @@ export function GlobalSearchDialog({
         <div className="flex items-center gap-2 border-b border-[#E5E7EB] px-3.5 py-2">
           <Search className="size-4 shrink-0 text-[#64748B]" aria-hidden="true" />
           <label id="global-search-label" htmlFor="global-search-input" className="sr-only">
-            Search AI tools, prompts, GitHub repositories, PDF tools, and guides
+            Search AI tools, prompts, GitHub repositories, documents, and guides
           </label>
           <input
             ref={inputRef}
@@ -189,7 +189,7 @@ export function GlobalSearchDialog({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search AI tools, prompts, repos, PDF tools..."
+            placeholder="Search AI tools, prompts, repos, documents..."
             className="min-h-11 w-full bg-transparent text-sm sm:text-[15px] text-[#111827] placeholder:text-[#64748B] focus:outline-none"
           />
           <button

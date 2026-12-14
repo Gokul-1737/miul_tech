@@ -13,13 +13,13 @@ import {
 import { AI_TOOLS, TOOL_CATEGORIES } from "@/data/ai-tools";
 import { PROMPTS } from "@/data/prompts";
 import { GITHUB_REPOS } from "@/data/github-repos";
-import { PDF_TOOLS } from "@/data/pdf-tools";
+import { PUBLIC_DOCUMENTS } from "@/data/stored-documents";
 import { GUIDES } from "@/data/guides";
 import { HeroSearchForm } from "@/components/directory/HeroSearchForm";
 import { ToolCard } from "@/components/cards/ToolCard";
 import { PromptCard } from "@/components/cards/PromptCard";
 import { RepoCard } from "@/components/cards/RepoCard";
-import { PdfToolCard } from "@/components/cards/PdfToolCard";
+import { DocumentCard } from "@/components/cards/DocumentCard";
 import { GuideCard } from "@/components/cards/GuideCard";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { SampleDataNotice } from "@/components/ui/SampleDataNotice";
@@ -43,7 +43,7 @@ export default function HomePage() {
   const featuredTools = AI_TOOLS.filter((tool) => tool.featured).slice(0, 6);
   const popularPrompts = PROMPTS.filter((prompt) => prompt.popular).slice(0, 4);
   const featuredRepos = GITHUB_REPOS.filter((repo) => repo.featured).slice(0, 4);
-  const featuredPdfTools = PDF_TOOLS.slice(0, 4);
+  const featuredDocuments = PUBLIC_DOCUMENTS.slice(0, 3);
   const latestGuides = GUIDES.slice(0, 4);
 
   return (
@@ -225,37 +225,37 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Section 5: PDF Tools */}
+      {/* Section 5: Documents */}
       <section className="border-b border-[#E5E7EB] bg-[#F8FAFC]">
         <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 sm:py-16">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#111827]">
-                PDF Tools
+                Documents
               </h2>
               <p className="mt-1 text-sm text-[#64748B]">
-                Informational directory of external utilities for merging, splitting, compressing, and converting PDFs.
+                View PDF reference documents directly, download copies, or share them with others.
               </p>
             </div>
             <Link
-              href="/pdf-tools"
+              href="/documents"
               className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#2563EB] hover:underline"
             >
-              <span>View all 8 PDF workflows</span>
+              <span>View all documents</span>
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {featuredPdfTools.map((tool) => (
-              <PdfToolCard key={tool.slug} tool={tool} />
+          <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {featuredDocuments.map((doc) => (
+              <DocumentCard key={doc.id} doc={doc} />
             ))}
           </div>
 
           <div className="mt-6 flex items-center gap-2 text-xs text-[#64748B]">
             <FileText className="size-3.5 shrink-0 text-[#64748B]" aria-hidden="true" />
             <span>
-              Directory listings only. Files are never uploaded to or processed by miul_tech.
+              Curated PDF guides and reference checklists ready to preview, download, and share.
             </span>
           </div>
         </div>

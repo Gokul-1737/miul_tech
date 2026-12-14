@@ -110,7 +110,7 @@ export default async function OpenGraphImage() {
           <span style={{ color: "#CBD5E1" }}>·</span>
           <span>GitHub Resources</span>
           <span style={{ color: "#CBD5E1" }}>·</span>
-          <span>PDF Tools</span>
+          <span>Documents</span>
         </div>
       </div>
     ),

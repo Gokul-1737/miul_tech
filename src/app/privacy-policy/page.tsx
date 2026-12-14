@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -59,7 +60,14 @@ export default function PrivacyPolicyPage() {
         <section className="space-y-2.5">
           <h2 className="text-xl font-semibold text-[#111827]">5. Contact</h2>
           <p>
-            For privacy questions or data removal requests, please visit our{" "}
+            For privacy questions or data removal requests, email us at{" "}
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="font-medium text-[#2563EB] hover:underline"
+            >
+              {CONTACT_EMAIL}
+            </a>{" "}
+            or visit our{" "}
             <Link href="/contact" className="font-medium text-[#2563EB] hover:underline">
               Contact page
             </Link>

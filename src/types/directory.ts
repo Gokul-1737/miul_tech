@@ -113,6 +113,23 @@ export interface PdfToolItem {
   isSampleData: boolean;
 }
 
+export type DocumentFormat = "PDF" | "Word";
+
+export interface StoredDocumentItem {
+  id: string;
+  title: string;
+  description: string;
+  fileName: string;
+  format: DocumentFormat;
+  mimeType: string;
+  sizeBytes: number;
+  category: string;
+  addedAt: string;
+  source: "public" | "local";
+  publicUrl?: string;
+  previewPoints?: string[];
+}
+
 export interface GuideArticle {
   slug: string;
   title: string;

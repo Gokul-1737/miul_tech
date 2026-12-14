@@ -11,7 +11,7 @@ const NAV_ITEMS = [
   { label: "AI Tools", href: "/ai-tools" },
   { label: "Prompts", href: "/prompts" },
   { label: "GitHub", href: "/github" },
-  { label: "PDF Tools", href: "/pdf-tools" },
+  { label: "Documents", href: "/documents" },
 ];
 
 export function SiteHeader() {

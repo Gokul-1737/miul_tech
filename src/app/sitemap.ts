@@ -2,7 +2,6 @@ import type { MetadataRoute } from "next";
 import { AI_TOOLS } from "@/data/ai-tools";
 import { PROMPTS } from "@/data/prompts";
 import { GITHUB_REPOS } from "@/data/github-repos";
-import { PDF_TOOLS } from "@/data/pdf-tools";
 import { GUIDES } from "@/data/guides";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -13,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/ai-tools",
     "/prompts",
     "/github",
-    "/pdf-tools",
+    "/documents",
     "/guides",
     "/about",
     "/contact",
@@ -31,7 +30,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...AI_TOOLS.map((t) => `/ai-tools/${t.slug}`),
     ...PROMPTS.map((p) => `/prompts/${p.slug}`),
     ...GITHUB_REPOS.map((r) => `/github/${r.slug}`),
-    ...PDF_TOOLS.map((pdf) => `/pdf-tools/${pdf.slug}`),
     ...GUIDES.map((g) => `/guides/${g.slug}`),
   ].map((route) => ({
     url: `${baseUrl}${route}`,
