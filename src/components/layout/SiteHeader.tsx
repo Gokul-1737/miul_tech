@@ -1,11 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, X } from "lucide-react";
-import { GlobalSearchDialog } from "@/components/directory/GlobalSearchDialog";
 import { BrandWordmark } from "@/components/ui/BrandWordmark";
+
+const GlobalSearchDialog = dynamic(
+  () =>
+    import("@/components/directory/GlobalSearchDialog").then(
+      (mod) => mod.GlobalSearchDialog,
+    ),
+  { ssr: false },
+);
 
 const NAV_ITEMS = [
   { label: "AI Tools", href: "/ai-tools" },
@@ -18,6 +26,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [openMenuPath, setOpenMenuPath] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchMounted, setSearchMounted] = useState(false);
   const searchBtnRef = useRef<HTMLButtonElement>(null);
 
   const mobileMenuOpen = openMenuPath === pathname;
@@ -26,6 +35,7 @@ export function SiteHeader() {
     function handleShortcut(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        setSearchMounted(true);
         setSearchOpen((prev) => !prev);
       }
       if (e.key === "Escape" && mobileMenuOpen) {
@@ -79,13 +89,22 @@ export function SiteHeader() {
             <button
               ref={searchBtnRef}
               type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-label="Search directory"
+              onClick={() => {
+                setSearchMounted(true);
+                setSearchOpen(true);
+              }}
+              aria-keyshortcuts="Control+k Meta+k"
               className="inline-flex min-h-11 min-w-11 sm:min-w-0 items-center justify-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-sm text-[#64748B] transition-colors hover:border-[#CBD5E1] hover:text-[#111827]"
             >
               <Search className="size-4" aria-hidden="true" />
-              <span className="hidden sm:inline text-xs font-medium">Search</span>
-              <kbd className="hidden lg:inline-block rounded border border-[#E5E7EB] bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#64748B]">
+              <span className="sr-only sm:not-sr-only sm:inline text-xs font-medium">
+                Search
+              </span>{" "}
+              <span className="sr-only">directory</span>
+              <kbd
+                aria-hidden="true"
+                className="hidden lg:inline-block rounded border border-[#E5E7EB] bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#64748B]"
+              >
                 Ctrl K
               </kbd>
             </button>
@@ -173,11 +192,13 @@ export function SiteHeader() {
         )}
       </header>
 
-      <GlobalSearchDialog
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        triggerRef={searchBtnRef}
-      />
+      {searchMounted && (
+        <GlobalSearchDialog
+          open={searchOpen}
+          onClose={() => setSearchOpen(false)}
+          triggerRef={searchBtnRef}
+        />
+      )}
     </>
   );
 }

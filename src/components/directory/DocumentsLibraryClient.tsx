@@ -314,7 +314,11 @@ export function DocumentsLibraryClient() {
             </div>
 
             {/* Viewer Content */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+            <div
+              tabIndex={0}
+              aria-label={`${activeDoc.title} preview`}
+              className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 focus-visible:outline-2 focus-visible:outline-[#2563EB] focus-visible:-outline-offset-2"
+            >
               {activeDoc.publicUrl && activeDoc.format === "PDF" && (
                 <iframe
                   src={activeDoc.publicUrl}
