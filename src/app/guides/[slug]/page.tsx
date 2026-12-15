@@ -6,6 +6,8 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { GuideCard } from "@/components/cards/GuideCard";
 import { AdSlot } from "@/components/ui/AdSlot";
+import { createPageMetadata } from "@/lib/site";
+import { isGuideIndexable } from "@/lib/indexing";
 
 export function generateStaticParams() {
   return GUIDES.map((guide) => ({ slug: guide.slug }));
@@ -17,12 +19,18 @@ export async function generateMetadata(
   const { slug } = await props.params;
   const guide = getGuideBySlug(slug);
   if (!guide) {
-    return { title: "Guide Not Found" };
+    return {
+      title: "Guide Not Found",
+      robots: { index: false, follow: false },
+    };
   }
-  return {
+  return createPageMetadata({
     title: guide.title,
     description: guide.excerpt,
-  };
+    path: `/guides/${guide.slug}`,
+    index: isGuideIndexable(guide),
+    follow: true,
+  });
 }
 
 export default async function GuideDetailPage(

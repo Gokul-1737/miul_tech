@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { createPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "About miul_tech",
   description:
     "Learn about miul_tech's editorial mission, independent directory standards, and transparent content policies.",
-};
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

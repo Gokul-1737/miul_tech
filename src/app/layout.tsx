@@ -10,8 +10,9 @@ import "@fontsource/jetbrains-mono/500.css";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { getSiteUrl } from "@/lib/site";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://miultech.example";
+const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -20,20 +21,21 @@ export const metadata: Metadata = {
     template: "%s | miul_tech",
   },
   description:
-    "Explore AI platforms, practical copyable prompts, open-source GitHub repositories, PDF tool listings, and objective guides in one clean directory.",
+    "Explore AI platforms, practical copyable prompts, open-source GitHub repositories, reference documents, and objective guides in one clean directory.",
   openGraph: {
     type: "website",
     locale: "en_US",
+    url: "/",
     siteName: "miul_tech",
     title: "miul_tech — Minimalist AI Tools, Prompts & Open-Source Directory",
     description:
-      "Explore AI platforms, practical prompts, open-source repositories, and informational PDF utilities.",
+      "Explore AI platforms, practical prompts, open-source repositories, and reference documents.",
   },
   twitter: {
     card: "summary_large_image",
     title: "miul_tech — Minimalist AI Directory",
     description:
-      "Clean, editorial-grade directory for AI tools, practical prompts, GitHub projects, and PDF utilities.",
+      "Clean, editorial-grade directory for AI tools, practical prompts, GitHub projects, and reference documents.",
   },
   robots: {
     index: true,

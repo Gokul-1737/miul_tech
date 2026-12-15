@@ -8,6 +8,8 @@ import { SampleDataNotice } from "@/components/ui/SampleDataNotice";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { RepoCard } from "@/components/cards/RepoCard";
 import { AdSlot } from "@/components/ui/AdSlot";
+import { createPageMetadata } from "@/lib/site";
+import { isRepoIndexable } from "@/lib/indexing";
 
 export function generateStaticParams() {
   return GITHUB_REPOS.map((repo) => ({ slug: repo.slug }));
@@ -19,12 +21,18 @@ export async function generateMetadata(
   const { slug } = await props.params;
   const repo = getRepoBySlug(slug);
   if (!repo) {
-    return { title: "Repository Not Found" };
+    return {
+      title: "Repository Not Found",
+      robots: { index: false, follow: false },
+    };
   }
-  return {
+  return createPageMetadata({
     title: `${repo.owner}/${repo.name} — Open Source Resource`,
     description: repo.shortDescription,
-  };
+    path: `/github/${repo.slug}`,
+    index: isRepoIndexable(repo),
+    follow: true,
+  });
 }
 
 export default async function GitHubDetailPage(

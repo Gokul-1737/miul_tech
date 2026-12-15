@@ -23,12 +23,16 @@ import { DocumentCard } from "@/components/cards/DocumentCard";
 import { GuideCard } from "@/components/cards/GuideCard";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { SampleDataNotice } from "@/components/ui/SampleDataNotice";
+import { createPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "miul_tech — Minimalist AI Tools, Prompts & Open-Source Directory",
+export const metadata: Metadata = createPageMetadata({
+  title: {
+    absolute: "miul_tech — Minimalist AI Tools, Prompts & Open-Source Directory",
+  },
   description:
-    "Explore useful AI platforms, discover practical prompts, browse open-source GitHub repositories, and find online PDF utilities.",
-};
+    "Explore useful AI platforms, discover practical prompts, browse open-source GitHub repositories, and read curated reference documents.",
+  path: "/",
+});
 
 const CATEGORY_ICON_MAP = {
   "AI Writing": PenLine,

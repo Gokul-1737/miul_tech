@@ -1,17 +1,11 @@
 import nodemailer from "nodemailer";
-import { CONTACT_EMAIL } from "@/lib/contact";
-
-interface ContactPayload {
-  name?: string;
-  email?: string;
-  topic?: string;
-  message?: string;
-  website?: string;
-}
-
-function stripHeaderBreaks(value: string): string {
-  return value.replace(/[\r\n]+/g, " ").trim();
-}
+import {
+  CONTACT_EMAIL,
+  CONTACT_MAX_BODY_BYTES,
+  parseContactSubmission,
+} from "@/lib/contact";
+import { checkContactRateLimit } from "@/lib/rate-limit";
+import { getSiteUrl } from "@/lib/site";
 
 function escapeHtml(value: string): string {
   return value
@@ -22,72 +16,149 @@ function escapeHtml(value: string): string {
     .replaceAll("'", "&#39;");
 }
 
-function validatePayload(body: ContactPayload):
-  | {
-      valid: true;
-      data: {
-        name: string;
-        email: string;
-        topic: string;
-        message: string;
-        isBot: boolean;
-      };
+function getAllowedOrigins(request: Request): Set<string> {
+  const allowed = new Set<string>([getSiteUrl()]);
+
+  const host =
+    request.headers.get("x-forwarded-host")?.trim() ||
+    request.headers.get("host")?.trim();
+  const proto = request.headers.get("x-forwarded-proto")?.trim() || "https";
+
+  if (host) {
+    allowed.add(`${proto}://${host}`);
+    allowed.add(`https://${host}`);
+    if (process.env.NODE_ENV !== "production") {
+      allowed.add(`http://${host}`);
     }
-  | { valid: false; error: string } {
-  if (typeof body.website === "string" && body.website.trim().length > 0) {
-    return {
-      valid: true,
-      data: { name: "", email: "", topic: "", message: "", isBot: true },
-    };
   }
 
-  const name = stripHeaderBreaks(String(body.name ?? ""));
-  const email = stripHeaderBreaks(String(body.email ?? ""));
-  const topic = stripHeaderBreaks(String(body.topic ?? "General editorial inquiry")) || "General editorial inquiry";
-  const message = String(body.message ?? "").trim();
-
-  if (!name || name.length > 120) {
-    return { valid: false, error: "Please enter your name (1 to 120 characters)." };
+  if (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL) {
+    allowed.add(`https://${process.env.VERCEL_URL.trim()}`);
   }
 
-  if (!email || email.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { valid: false, error: "Please enter a valid email address." };
+  if (process.env.NODE_ENV !== "production") {
+    allowed.add("http://localhost:3000");
+    allowed.add("http://127.0.0.1:3000");
   }
 
-  if (message.length < 20 || message.length > 5000) {
-    return {
-      valid: false,
-      error: "Please write a message between 20 and 5000 characters.",
-    };
+  return allowed;
+}
+
+function isAllowedRequestOrigin(request: Request): boolean {
+  const originHeader = request.headers.get("origin")?.trim();
+  if (!originHeader) {
+    return true;
   }
 
-  return {
-    valid: true,
-    data: { name, email, topic: topic.slice(0, 120), message, isBot: false },
-  };
+  try {
+    const requestOrigin = new URL(originHeader).origin;
+    return getAllowedOrigins(request).has(requestOrigin);
+  } catch {
+    return false;
+  }
+}
+
+function sanitizeErrorCode(error: unknown): string {
+  if (error && typeof error === "object") {
+    const err = error as { code?: unknown; name?: unknown };
+    if (typeof err.code === "string" && err.code) return err.code;
+    if (typeof err.name === "string" && err.name) return err.name;
+  }
+  return "UnknownError";
 }
 
 export async function POST(request: Request) {
-  let payload: ContactPayload;
+  if (!isAllowedRequestOrigin(request)) {
+    return Response.json(
+      { ok: false, error: "Forbidden request origin." },
+      { status: 403 },
+    );
+  }
+
+  const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
+  if (!contentType.includes("application/json")) {
+    return Response.json(
+      { ok: false, error: "Content-Type must be application/json." },
+      { status: 415 },
+    );
+  }
+
+  const contentLengthHeader = request.headers.get("content-length");
+  if (contentLengthHeader) {
+    const declaredBytes = Number(contentLengthHeader);
+    if (Number.isFinite(declaredBytes) && declaredBytes > CONTACT_MAX_BODY_BYTES) {
+      return Response.json(
+        { ok: false, error: "Request body exceeds the 16 KB limit." },
+        { status: 413 },
+      );
+    }
+  }
+
+  const rateLimit = await checkContactRateLimit(request);
+  const rateLimitHeaders = {
+    "X-RateLimit-Limit": String(rateLimit.limit),
+    "X-RateLimit-Remaining": String(rateLimit.remaining),
+    "Retry-After": String(rateLimit.retryAfterSeconds),
+  };
+
+  if (!rateLimit.allowed) {
+    return Response.json(
+      {
+        ok: false,
+        error: `Too many requests. Please wait ${Math.ceil(rateLimit.retryAfterSeconds / 60)} minute(s) before trying again.`,
+        retryAfterSeconds: rateLimit.retryAfterSeconds,
+      },
+      {
+        status: 429,
+        headers: rateLimitHeaders,
+      },
+    );
+  }
+
+  let rawBody: string;
   try {
-    payload = (await request.json()) as ContactPayload;
+    rawBody = await request.text();
   } catch {
     return Response.json(
-      { ok: false, error: "Invalid request payload." },
-      { status: 400 }
+      { ok: false, error: "Unable to read request body." },
+      { status: 400, headers: rateLimitHeaders },
     );
   }
 
-  const validation = validatePayload(payload);
-  if (!validation.valid) {
+  if (Buffer.byteLength(rawBody, "utf8") > CONTACT_MAX_BODY_BYTES) {
     return Response.json(
-      { ok: false, error: validation.error },
-      { status: 400 }
+      { ok: false, error: "Request body exceeds the 16 KB limit." },
+      { status: 413, headers: rateLimitHeaders },
     );
   }
 
-  if (validation.data.isBot) {
-    return Response.json({ ok: true, provider: "filtered" });
+  let parsedJson: unknown;
+  try {
+    parsedJson = JSON.parse(rawBody);
+  } catch {
+    return Response.json(
+      { ok: false, error: "Malformed JSON request body." },
+      { status: 400, headers: rateLimitHeaders },
+    );
+  }
+
+  const validation = parseContactSubmission(parsedJson);
+  if (!validation.ok) {
+    return Response.json(
+      {
+        ok: false,
+        error: validation.error,
+        fieldErrors: validation.fieldErrors,
+      },
+      { status: 400, headers: rateLimitHeaders },
+    );
+  }
+
+  if (validation.isBot) {
+    return Response.json(
+      { ok: true, provider: "filtered" },
+      { status: 200, headers: rateLimitHeaders },
+    );
   }
 
   const { name, email, topic, message } = validation.data;
@@ -95,13 +166,13 @@ export async function POST(request: Request) {
   const subject = `[miul_tech] ${topic} — from ${name}`;
 
   const plainTextBody = [
-    `New contact inquiry on miul_tech`,
-    `==================================`,
+    "New contact inquiry on miul_tech",
+    "==================================",
     `Name:  ${name}`,
     `Email: ${email}`,
     `Topic: ${topic}`,
-    ``,
-    `Message:`,
+    "",
+    "Message:",
     message,
   ].join("\n");
 
@@ -123,14 +194,17 @@ export async function POST(request: Request) {
         </tr>
       </table>
       <div style="padding: 14px; border: 1px solid #E5E7EB; border-radius: 8px; background: #FFFFFF; white-space: pre-wrap; font-size: 14px;">${escapeHtml(
-        message
+        message,
       )}</div>
     </div>
   `.trim();
 
+  let mailProviderAttempted = false;
+
   // Provider 1: Resend API if configured
   const resendApiKey = process.env.RESEND_API_KEY?.trim();
   if (resendApiKey) {
+    mailProviderAttempted = true;
     try {
       const resendRes = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -151,12 +225,14 @@ export async function POST(request: Request) {
       });
 
       if (resendRes.ok) {
-        return Response.json({ ok: true, provider: "resend" });
+        return Response.json(
+          { ok: true, provider: "resend" },
+          { headers: rateLimitHeaders },
+        );
       }
-      const errText = await resendRes.text();
-      console.error("Resend delivery failed:", resendRes.status, errText);
+      console.error("[contact] Resend provider returned status:", resendRes.status);
     } catch (error) {
-      console.error("Resend request error:", error);
+      console.error("[contact] Resend request error:", sanitizeErrorCode(error));
     }
   }
 
@@ -166,6 +242,7 @@ export async function POST(request: Request) {
   const smtpUser = process.env.SMTP_USER?.trim() || recipientEmail;
 
   if (smtpPass && smtpUser) {
+    mailProviderAttempted = true;
     try {
       const smtpHost = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
       const smtpPort = Number(process.env.SMTP_PORT?.trim() || "465");
@@ -189,24 +266,40 @@ export async function POST(request: Request) {
         html: htmlBody,
       });
 
-      return Response.json({ ok: true, provider: "smtp" });
+      return Response.json(
+        { ok: true, provider: "smtp" },
+        { headers: rateLimitHeaders },
+      );
     } catch (error) {
-      console.error("SMTP delivery failed:", error);
+      console.error("[contact] SMTP delivery error:", sanitizeErrorCode(error));
       return Response.json(
         {
           ok: false,
           error:
-            "Server mail delivery failed. Please check SMTP credentials or use the email fallback below.",
+            "Server mail delivery failed. Please use your email app below to contact us directly.",
         },
-        { status: 502 }
+        { status: 502, headers: rateLimitHeaders },
       );
     }
   }
 
+  if (mailProviderAttempted) {
+    return Response.json(
+      {
+        ok: false,
+        error:
+          "Email service is temporarily unavailable. Please try again shortly or use your email app below.",
+      },
+      { status: 502, headers: rateLimitHeaders },
+    );
+  }
+
   // No server credentials configured yet: hand off to FormSubmit browser relay
-  return Response.json({
-    ok: false,
-    fallback: "formsubmit",
-    recipient: recipientEmail,
-  });
+  return Response.json(
+    {
+      ok: false,
+      fallback: "formsubmit",
+    },
+    { status: 200, headers: rateLimitHeaders },
+  );
 }

@@ -6,13 +6,9 @@ import {
   buildContactMailtoHref,
   CONTACT_EMAIL,
   CONTACT_TOPICS,
+  parseContactSubmission,
+  type ContactFieldErrors,
 } from "@/lib/contact";
-
-interface FormErrors {
-  name?: string;
-  email?: string;
-  message?: string;
-}
 
 type SubmitState =
   | { status: "idle" }
@@ -27,23 +23,8 @@ export function ContactForm() {
   const [topic, setTopic] = useState<string>(CONTACT_TOPICS[0]);
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
-  const [errors, setErrors] = useState<FormErrors>({});
+  const [errors, setErrors] = useState<ContactFieldErrors>({});
   const [submitState, setSubmitState] = useState<SubmitState>({ status: "idle" });
-
-  function validate(): FormErrors {
-    const next: FormErrors = {};
-    if (!name.trim()) {
-      next.name = "Enter your name so we know how to address our reply.";
-    }
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      next.email = "Enter a valid email address (for example, name@domain.com).";
-    }
-    if (message.trim().length < 20) {
-      next.message =
-        "Write at least 20 characters describing your request or correction.";
-    }
-    return next;
-  }
 
   async function submitViaFormSubmit(payload: {
     name: string;
@@ -68,7 +49,7 @@ export function ContactForm() {
           message: payload.message,
           _template: "table",
         }),
-      }
+      },
     );
 
     const data = (await response.json().catch(() => ({}))) as {
@@ -96,18 +77,37 @@ export function ContactForm() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const validationErrors = validate();
-    setErrors(validationErrors);
-    if (Object.keys(validationErrors).length > 0) {
+
+    const validation = parseContactSubmission({
+      name,
+      email,
+      topic,
+      message,
+      website,
+    });
+
+    if (!validation.ok) {
+      setErrors(validation.fieldErrors);
       setSubmitState({ status: "idle" });
       return;
     }
 
+    setErrors({});
+
+    if (validation.isBot) {
+      setSubmitState({
+        status: "error",
+        message: "Submission could not be verified. Please refresh and try again.",
+        mailtoHref: buildContactMailtoHref({}),
+      });
+      return;
+    }
+
     const cleanPayload = {
-      name: name.trim(),
-      email: email.trim(),
-      topic,
-      message: message.trim(),
+      name: validation.data.name,
+      email: validation.data.email,
+      topic: validation.data.topic,
+      message: validation.data.message,
       website,
     };
 
@@ -123,11 +123,44 @@ export function ContactForm() {
 
       const apiData = (await apiRes.json().catch(() => ({}))) as {
         ok?: boolean;
+        provider?: string;
         fallback?: string;
         error?: string;
+        fieldErrors?: ContactFieldErrors;
+        retryAfterSeconds?: number;
       };
 
+      if (apiRes.status === 429) {
+        const retryMinutes = Math.max(
+          1,
+          Math.ceil(
+            Number(
+              apiData.retryAfterSeconds ??
+                apiRes.headers.get("Retry-After") ??
+                60,
+            ) / 60,
+          ),
+        );
+        setSubmitState({
+          status: "error",
+          message:
+            apiData.error ||
+            `Too many submissions from your connection. Please wait about ${retryMinutes} minute(s) or use your email app below.`,
+          mailtoHref,
+        });
+        return;
+      }
+
       if (apiRes.ok && apiData.ok) {
+        if (apiData.provider === "filtered") {
+          setSubmitState({
+            status: "error",
+            message: "Submission could not be verified. Please refresh and try again.",
+            mailtoHref,
+          });
+          return;
+        }
+
         setName("");
         setEmail("");
         setMessage("");
@@ -136,6 +169,12 @@ export function ContactForm() {
           status: "sent",
           message: `Your message has been delivered to ${CONTACT_EMAIL}. We will reply to ${cleanPayload.email}.`,
         });
+        return;
+      }
+
+      if (apiData.fieldErrors && Object.keys(apiData.fieldErrors).length > 0) {
+        setErrors(apiData.fieldErrors);
+        setSubmitState({ status: "idle" });
         return;
       }
 
@@ -291,6 +330,7 @@ export function ContactForm() {
           name="name"
           type="text"
           autoComplete="name"
+          maxLength={120}
           required
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -318,6 +358,7 @@ export function ContactForm() {
           name="email"
           type="email"
           autoComplete="email"
+          maxLength={160}
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -345,6 +386,8 @@ export function ContactForm() {
           name="topic"
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
+          aria-invalid={Boolean(errors.topic)}
+          aria-describedby={errors.topic ? "contact-topic-error" : undefined}
           className="mt-1.5 min-h-11 w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 text-sm text-[#111827] focus:border-[#2563EB] focus:outline-none"
         >
           {CONTACT_TOPICS.map((item) => (
@@ -353,6 +396,11 @@ export function ContactForm() {
             </option>
           ))}
         </select>
+        {errors.topic && (
+          <p id="contact-topic-error" className="mt-1.5 text-xs text-[#DC2626]">
+            {errors.topic}
+          </p>
+        )}
       </div>
 
       <div>
@@ -366,6 +414,7 @@ export function ContactForm() {
           id="contact-message"
           name="message"
           rows={5}
+          maxLength={5000}
           required
           value={message}
           onChange={(e) => setMessage(e.target.value)}

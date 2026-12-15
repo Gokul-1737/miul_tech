@@ -8,6 +8,7 @@ import { PROMPTS } from "@/data/prompts";
 import { GITHUB_REPOS } from "@/data/github-repos";
 import { PUBLIC_DOCUMENTS } from "@/data/stored-documents";
 import { GUIDES } from "@/data/guides";
+import { trapDialogFocus } from "@/lib/focus-trap";
 
 interface GlobalSearchDialogProps {
   open: boolean;
@@ -30,6 +31,7 @@ export function GlobalSearchDialog({
 }: GlobalSearchDialogProps) {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -45,7 +47,9 @@ export function GlobalSearchDialog({
       if (e.key === "Escape") {
         e.preventDefault();
         onClose();
+        return;
       }
+      trapDialogFocus(dialogRef.current, e);
     }
 
     window.addEventListener("keydown", onKeyDown);
@@ -175,6 +179,7 @@ export function GlobalSearchDialog({
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         className="w-full max-w-xl overflow-hidden rounded-lg border border-[#E5E7EB] bg-white"
         onClick={(e) => e.stopPropagation()}
       >

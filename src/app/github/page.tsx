@@ -3,12 +3,14 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { SampleDataNotice } from "@/components/ui/SampleDataNotice";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { GitHubDirectoryClient } from "@/components/directory/GitHubDirectoryClient";
+import { createPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Open Source Resources",
   description:
     "Explore useful open-source developer projects, local LLM runners, and AI repositories with license metadata.",
-};
+  path: "/github",
+});
 
 export default function GitHubPage() {
   return (
@@ -33,9 +35,12 @@ export default function GitHubPage() {
         <SampleDataNotice context="Stars, forks, and update labels shown here are sample snapshot summaries—not live GitHub API figures. Open the official GitHub link for real-time repository metrics and license terms." />
       </div>
 
-      <div className="mt-6">
+      <section aria-labelledby="github-directory-heading" className="mt-6">
+        <h2 id="github-directory-heading" className="sr-only">
+          Open-source repositories
+        </h2>
         <GitHubDirectoryClient />
-      </div>
+      </section>
 
       <AdSlot slotId="github-directory-bottom" />
     </div>

@@ -4,12 +4,14 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ContactForm } from "@/components/directory/ContactForm";
 import { CopyEmailButton } from "@/components/directory/CopyEmailButton";
 import { CONTACT_EMAIL } from "@/lib/contact";
+import { createPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Contact",
   description:
     "Contact miul_tech at miultech0512@gmail.com for listing corrections, editorial inquiries, or privacy and removal requests.",
-};
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

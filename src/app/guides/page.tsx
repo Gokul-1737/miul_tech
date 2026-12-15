@@ -4,12 +4,14 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { GuideCard } from "@/components/cards/GuideCard";
 import { SampleDataNotice } from "@/components/ui/SampleDataNotice";
 import { AdSlot } from "@/components/ui/AdSlot";
+import { createPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Editorial Guides",
   description:
     "Original practical articles on evaluating AI software, building reusable prompts, open-source licensing, and safe PDF workflows.",
-};
+  path: "/guides",
+});
 
 export default function GuidesPage() {
   return (
@@ -34,11 +36,16 @@ export default function GuidesPage() {
         <SampleDataNotice context="Editorial guides below are initial sample articles structured for readability and search clarity." />
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
-        {GUIDES.map((guide) => (
-          <GuideCard key={guide.slug} guide={guide} />
-        ))}
-      </div>
+      <section aria-labelledby="guides-directory-heading" className="mt-8">
+        <h2 id="guides-directory-heading" className="sr-only">
+          Published guides
+        </h2>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {GUIDES.map((guide) => (
+            <GuideCard key={guide.slug} guide={guide} />
+          ))}
+        </div>
+      </section>
 
       <AdSlot slotId="guides-index-bottom" />
     </div>

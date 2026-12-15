@@ -16,6 +16,7 @@ import { formatFileSize } from "@/lib/document-vault";
 import type { StoredDocumentItem } from "@/types/directory";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { DocumentCard } from "@/components/cards/DocumentCard";
+import { trapDialogFocus } from "@/lib/focus-trap";
 
 const CATEGORIES = Array.from(
   new Set(PUBLIC_DOCUMENTS.map((doc) => doc.category)),
@@ -34,10 +35,12 @@ export function DocumentsLibraryClient() {
   );
   const [modalShareStatus, setModalShareStatus] = useState<string | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!activeDoc) return;
 
+    const previousFocused = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const raf = window.requestAnimationFrame(() => {
@@ -48,7 +51,9 @@ export function DocumentsLibraryClient() {
       if (e.key === "Escape") {
         e.preventDefault();
         setActiveDoc(null);
+        return;
       }
+      trapDialogFocus(dialogRef.current, e);
     }
 
     window.addEventListener("keydown", onKeyDown);
@@ -56,6 +61,7 @@ export function DocumentsLibraryClient() {
       window.cancelAnimationFrame(raf);
       window.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
+      previousFocused?.focus();
     };
   }, [activeDoc]);
 
@@ -227,6 +233,7 @@ export function DocumentsLibraryClient() {
           onClick={() => setActiveDoc(null)}
         >
           <div
+            ref={dialogRef}
             className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border border-[#E5E7EB] bg-white"
             onClick={(e) => e.stopPropagation()}
           >

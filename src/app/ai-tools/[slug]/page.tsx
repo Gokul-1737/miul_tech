@@ -9,6 +9,8 @@ import { SampleDataNotice } from "@/components/ui/SampleDataNotice";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { ToolCard } from "@/components/cards/ToolCard";
 import { AdSlot } from "@/components/ui/AdSlot";
+import { createPageMetadata } from "@/lib/site";
+import { isToolIndexable } from "@/lib/indexing";
 
 export function generateStaticParams() {
   return AI_TOOLS.map((tool) => ({ slug: tool.slug }));
@@ -20,12 +22,18 @@ export async function generateMetadata(
   const { slug } = await props.params;
   const tool = getToolBySlug(slug);
   if (!tool) {
-    return { title: "Tool Not Found" };
+    return {
+      title: "Tool Not Found",
+      robots: { index: false, follow: false },
+    };
   }
-  return {
+  return createPageMetadata({
     title: `${tool.name} — ${tool.category}`,
     description: tool.shortDescription,
-  };
+    path: `/ai-tools/${tool.slug}`,
+    index: isToolIndexable(tool),
+    follow: true,
+  });
 }
 
 export default async function AiToolDetailPage(

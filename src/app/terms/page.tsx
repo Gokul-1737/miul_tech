@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { createPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Terms of Use",
   description:
     "Terms of Use governing access to miul_tech's informational directory, prompt templates, and external links.",
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (
