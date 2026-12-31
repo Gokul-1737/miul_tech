@@ -23,7 +23,8 @@ import { DocumentCard } from "@/components/cards/DocumentCard";
 import { GuideCard } from "@/components/cards/GuideCard";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { SampleDataNotice } from "@/components/ui/SampleDataNotice";
-import { createPageMetadata } from "@/lib/site";
+import { buildAbsoluteUrl, createPageMetadata } from "@/lib/site";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 export const metadata: Metadata = createPageMetadata({
   title: {
@@ -49,9 +50,38 @@ export default function HomePage() {
   const featuredRepos = GITHUB_REPOS.filter((repo) => repo.featured).slice(0, 4);
   const featuredDocuments = PUBLIC_DOCUMENTS.slice(0, 3);
   const latestGuides = GUIDES.slice(0, 4);
+  const siteRootUrl = buildAbsoluteUrl("/");
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: "miul_tech",
+        url: siteRootUrl,
+        logo: buildAbsoluteUrl("/miul%20Logo%20Maroon.svg"),
+        email: CONTACT_EMAIL,
+      },
+      {
+        "@type": "WebSite",
+        name: "miul_tech",
+        url: siteRootUrl,
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${buildAbsoluteUrl("/ai-tools")}?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
+  };
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* Hero Section */}
       <section className="border-b border-[#E5E7EB] bg-white">
         <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-20">

@@ -4,7 +4,7 @@ const isProd = process.env.NODE_ENV === "production";
 const adsenseEnabled = process.env.NEXT_PUBLIC_ADSENSE_ENABLED === "true";
 
 const LONG_EDGE_CACHE =
-  "public, max-age=86400, s-maxage=2592000, stale-while-revalidate=86400";
+  "public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=86400";
 const METADATA_CACHE =
   "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400";
 

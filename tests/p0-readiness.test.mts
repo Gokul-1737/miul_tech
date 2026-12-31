@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   DEFAULT_SITE_URL,
   buildAbsoluteUrl,
+  createPageMetadata,
   getCanonicalPath,
   getSiteUrl,
 } from "../src/lib/site.ts";
@@ -145,4 +146,22 @@ test("indexing rules keep editorial pages indexable and exclude sample metric Gi
   assert.ok(PROMPTS.every(isPromptIndexable));
   assert.ok(GUIDES.every(isGuideIndexable));
   assert.equal(GITHUB_REPOS.some(isRepoIndexable), false);
+});
+
+test("createPageMetadata populates canonical, OpenGraph, Twitter, and robots directives", () => {
+  const meta = createPageMetadata({
+    title: "Cursor AI Code Editor",
+    description: "Editorial directory overview of Cursor.",
+    path: "ai-tools/cursor-editor",
+  });
+
+  assert.equal(meta.alternates?.canonical, "/ai-tools/cursor-editor");
+  assert.equal(meta.openGraph?.title, "Cursor AI Code Editor");
+  assert.equal(meta.openGraph?.url, "/ai-tools/cursor-editor");
+  assert.equal((meta.openGraph as { siteName?: string })?.siteName, "miul_tech");
+  assert.ok(Array.isArray(meta.openGraph?.images) && meta.openGraph.images.length > 0);
+  assert.equal((meta.twitter as { card?: string })?.card, "summary_large_image");
+  assert.equal(meta.twitter?.title, "Cursor AI Code Editor");
+  assert.ok(Array.isArray(meta.twitter?.images) && meta.twitter.images.length > 0);
+  assert.equal((meta.robots as { index?: boolean })?.index, true);
 });

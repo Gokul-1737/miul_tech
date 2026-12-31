@@ -76,9 +76,26 @@ export function createPageMetadata(options: {
       canonical: canonicalPath,
     },
     openGraph: {
+      type: "website",
+      locale: "en_US",
+      siteName: "miul_tech",
       title: ogTitle,
       description: options.description,
       url: canonicalPath,
+      images: [
+        {
+          url: "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: "miul_tech — Minimalist AI Tools, Prompts & Open-Source Directory",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: ogTitle,
+      description: options.description,
+      images: ["/twitter-image"],
     },
     robots: {
       index,
