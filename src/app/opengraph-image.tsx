@@ -1,8 +1,8 @@
-import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-export const alt = "miul_tech — AI Tools, Prompts, Open Source & PDF Resources";
+export const alt = "miul_tech — AI Tools, Prompts, Open Source & Document Resources";
 export const size = {
   width: 1200,
   height: 630,
@@ -10,12 +10,11 @@ export const size = {
 
 export const contentType = "image/png";
 
-export default async function OpenGraphImage() {
-  const svgBuffer = await readFile(
-    join(process.cwd(), "public", "miul Logo Maroon.svg"),
-  );
-  const dataUri = `data:image/svg+xml;base64,${svgBuffer.toString("base64")}`;
+const LOGO_DATA_URI = `data:image/svg+xml;base64,${readFileSync(
+  join(process.cwd(), "public", "miul Logo Maroon.svg"),
+).toString("base64")}`;
 
+export default function OpenGraphImage() {
   return new ImageResponse(
     (
       <div
@@ -39,7 +38,7 @@ export default async function OpenGraphImage() {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={dataUri}
+            src={LOGO_DATA_URI}
             alt="miul"
             width={260}
             height={85}

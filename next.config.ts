@@ -3,6 +3,11 @@ import type { NextConfig } from "next";
 const isProd = process.env.NODE_ENV === "production";
 const adsenseEnabled = process.env.NEXT_PUBLIC_ADSENSE_ENABLED === "true";
 
+const LONG_EDGE_CACHE =
+  "public, max-age=86400, s-maxage=2592000, stale-while-revalidate=86400";
+const METADATA_CACHE =
+  "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400";
+
 function buildContentSecurityPolicy(): string {
   const scriptSrc = [
     "'self'",
@@ -53,6 +58,7 @@ function buildContentSecurityPolicy(): string {
 }
 
 const nextConfig: NextConfig = {
+  compress: true,
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
@@ -94,6 +100,46 @@ const nextConfig: NextConfig = {
             value: buildContentSecurityPolicy(),
           },
         ],
+      },
+      {
+        source: "/documents/:path*",
+        headers: [{ key: "Cache-Control", value: LONG_EDGE_CACHE }],
+      },
+      {
+        source: "/prompts/:path*.svg",
+        headers: [{ key: "Cache-Control", value: LONG_EDGE_CACHE }],
+      },
+      {
+        source: "/miul%20Logo%20Maroon.svg",
+        headers: [{ key: "Cache-Control", value: LONG_EDGE_CACHE }],
+      },
+      {
+        source: "/opengraph-image",
+        headers: [{ key: "Cache-Control", value: LONG_EDGE_CACHE }],
+      },
+      {
+        source: "/twitter-image",
+        headers: [{ key: "Cache-Control", value: LONG_EDGE_CACHE }],
+      },
+      {
+        source: "/apple-icon",
+        headers: [{ key: "Cache-Control", value: LONG_EDGE_CACHE }],
+      },
+      {
+        source: "/icon.svg",
+        headers: [{ key: "Cache-Control", value: LONG_EDGE_CACHE }],
+      },
+      {
+        source: "/sitemap.xml",
+        headers: [{ key: "Cache-Control", value: METADATA_CACHE }],
+      },
+      {
+        source: "/robots.txt",
+        headers: [{ key: "Cache-Control", value: METADATA_CACHE }],
+      },
+      {
+        source: "/api/:path*",
+        headers: [{ key: "Cache-Control", value: "no-store, max-age=0" }],
       },
     ];
   },

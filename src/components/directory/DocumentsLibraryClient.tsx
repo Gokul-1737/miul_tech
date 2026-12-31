@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Check,
@@ -22,17 +22,34 @@ const CATEGORIES = Array.from(
   new Set(PUBLIC_DOCUMENTS.map((doc) => doc.category)),
 );
 
-export function DocumentsLibraryClient() {
+function DocumentViewSync({
+  onSync,
+}: {
+  onSync: (viewId: string | null) => void;
+}) {
   const searchParams = useSearchParams();
-  const initialViewId = searchParams.get("view");
+  const viewId = searchParams.get("view");
+  const prevViewIdRef = useRef<string | null>(null);
 
+  useEffect(() => {
+    if (viewId === prevViewIdRef.current) return;
+    prevViewIdRef.current = viewId;
+    onSync(viewId);
+  }, [viewId, onSync]);
+
+  return null;
+}
+
+export function DocumentsLibraryClient() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("All");
-  const [activeDoc, setActiveDoc] = useState<StoredDocumentItem | null>(() =>
-    initialViewId
-      ? PUBLIC_DOCUMENTS.find((doc) => doc.id === initialViewId) ?? null
-      : null,
-  );
+  const [activeDoc, setActiveDoc] = useState<StoredDocumentItem | null>(null);
+
+  const handleViewSync = useCallback((viewId: string | null) => {
+    setActiveDoc(
+      viewId ? (PUBLIC_DOCUMENTS.find((doc) => doc.id === viewId) ?? null) : null,
+    );
+  }, []);
   const [modalShareStatus, setModalShareStatus] = useState<string | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -132,6 +149,9 @@ export function DocumentsLibraryClient() {
 
   return (
     <div className="space-y-6">
+      <Suspense fallback={null}>
+        <DocumentViewSync onSync={handleViewSync} />
+      </Suspense>
       {/* Search & Category Filter */}
       <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-4 sm:p-5 space-y-4">
         <SearchInput

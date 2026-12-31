@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { RotateCcw } from "lucide-react";
 import { AI_TOOLS, TOOL_CATEGORIES } from "@/data/ai-tools";
@@ -20,35 +20,43 @@ const SOURCE_OPTIONS: Array<"All" | SourceStatus> = [
 
 type SortOption = "popular" | "name" | "updated";
 
-export function ToolsDirectoryClient() {
+function ToolsUrlSync({
+  onSync,
+}: {
+  onSync: (query: string, categoryParam: string | null) => void;
+}) {
   const searchParams = useSearchParams();
-  const initialQuery = searchParams.get("q") ?? "";
-  const initialCategoryParam = searchParams.get("category");
+  const searchKey = searchParams.toString();
+  const prevSearchKeyRef = useRef("");
 
-  const validCategory = TOOL_CATEGORIES.some((c) => c.name === initialCategoryParam)
-    ? (initialCategoryParam as ToolCategory)
-    : "All";
+  useEffect(() => {
+    if (searchKey === prevSearchKeyRef.current) return;
+    prevSearchKeyRef.current = searchKey;
+    onSync(searchParams.get("q") ?? "", searchParams.get("category"));
+  }, [searchKey, searchParams, onSync]);
 
-  const [query, setQuery] = useState(initialQuery);
-  const [category, setCategory] = useState<"All" | ToolCategory>(validCategory);
+  return null;
+}
+
+export function ToolsDirectoryClient() {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<"All" | ToolCategory>("All");
   const [sourceStatus, setSourceStatus] = useState<"All" | SourceStatus>("All");
   const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [currentPage, setCurrentPage] = useState(1);
 
-  const searchKey = searchParams.toString();
-  const [prevSearchKey, setPrevSearchKey] = useState(searchKey);
-  if (searchKey !== prevSearchKey) {
-    setPrevSearchKey(searchKey);
-    const nextQ = searchParams.get("q") ?? "";
-    const nextCat = searchParams.get("category");
-    setQuery(nextQ);
-    setCategory(
-      nextCat && TOOL_CATEGORIES.some((c) => c.name === nextCat)
-        ? (nextCat as ToolCategory)
-        : "All",
-    );
-    setCurrentPage(1);
-  }
+  const handleUrlSync = useCallback(
+    (nextQ: string, nextCat: string | null) => {
+      setQuery(nextQ);
+      setCategory(
+        nextCat && TOOL_CATEGORIES.some((c) => c.name === nextCat)
+          ? (nextCat as ToolCategory)
+          : "All",
+      );
+      setCurrentPage(1);
+    },
+    [],
+  );
 
   const filteredTools = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -90,6 +98,9 @@ export function ToolsDirectoryClient() {
 
   return (
     <div className="space-y-6">
+      <Suspense fallback={null}>
+        <ToolsUrlSync onSync={handleUrlSync} />
+      </Suspense>
       {/* Search & Controls */}
       <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-4 sm:p-5 space-y-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
