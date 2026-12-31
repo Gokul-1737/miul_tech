@@ -20,7 +20,6 @@ function buildContentSecurityPolicy(): string {
 
   const connectSrc = [
     "'self'",
-    "https://formsubmit.co",
     ...(adsenseEnabled
       ? [
           "https://pagead2.googlesyndication.com",

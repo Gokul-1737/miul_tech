@@ -8,7 +8,9 @@ import {
   getSiteUrl,
 } from "../src/lib/site.ts";
 import {
+  buildContactEmailTemplates,
   CONTACT_TOPICS,
+  formatContactIstTimestamp,
   parseContactSubmission,
 } from "../src/lib/contact.ts";
 import {
@@ -164,4 +166,26 @@ test("createPageMetadata populates canonical, OpenGraph, Twitter, and robots dir
   assert.equal(meta.twitter?.title, "Cursor AI Code Editor");
   assert.ok(Array.isArray(meta.twitter?.images) && meta.twitter.images.length > 0);
   assert.equal((meta.robots as { index?: boolean })?.index, true);
+});
+
+test("buildContactEmailTemplates escapes HTML and embeds IST timestamp and all fields", () => {
+  const ist = formatContactIstTimestamp(new Date("2026-12-31T18:30:00Z"));
+  assert.ok(ist.endsWith("IST"));
+
+  const rendered = buildContactEmailTemplates(
+    {
+      name: "Asha <Tester>",
+      email: "asha@example.com",
+      topic: CONTACT_TOPICS[0],
+      message: "Line 1 with <script>alert(1)</script>\nLine 2.",
+    },
+    ist,
+  );
+
+  assert.equal(rendered.subject, "[miul_tech] Tool correction or update — from Asha <Tester>");
+  assert.ok(rendered.text.includes(ist));
+  assert.ok(rendered.html.includes("Asha &lt;Tester&gt;"));
+  assert.ok(!rendered.html.includes("<script>alert(1)</script>"));
+  assert.ok(rendered.html.includes("asha@example.com"));
+  assert.ok(rendered.html.includes("Submitted (IST)"));
 });

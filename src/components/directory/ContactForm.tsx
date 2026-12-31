@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { AlertCircle, CheckCircle2, Info, Loader2, Mail, Send } from "lucide-react";
+import { useRef, useState } from "react";
+import { AlertCircle, CheckCircle2, Loader2, Mail, Send } from "lucide-react";
 import {
   buildContactMailtoHref,
   CONTACT_EMAIL,
@@ -14,7 +14,6 @@ type SubmitState =
   | { status: "idle" }
   | { status: "submitting" }
   | { status: "sent"; message: string }
-  | { status: "activation_required"; message: string; mailtoHref: string }
   | { status: "error"; message: string; mailtoHref: string };
 
 export function ContactForm() {
@@ -25,58 +24,11 @@ export function ContactForm() {
   const [website, setWebsite] = useState("");
   const [errors, setErrors] = useState<ContactFieldErrors>({});
   const [submitState, setSubmitState] = useState<SubmitState>({ status: "idle" });
-
-  async function submitViaFormSubmit(payload: {
-    name: string;
-    email: string;
-    topic: string;
-    message: string;
-  }) {
-    const response = await fetch(
-      `https://formsubmit.co/ajax/${encodeURIComponent(CONTACT_EMAIL)}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          name: payload.name,
-          email: payload.email,
-          _replyto: payload.email,
-          _subject: `[miul_tech] ${payload.topic} — from ${payload.name}`,
-          topic: payload.topic,
-          message: payload.message,
-          _template: "table",
-        }),
-      },
-    );
-
-    const data = (await response.json().catch(() => ({}))) as {
-      success?: boolean | string;
-      message?: string;
-    };
-
-    const isSuccess = data.success === true || data.success === "true";
-    if (response.ok && isSuccess) {
-      return { status: "sent" as const };
-    }
-
-    const msg = String(data.message ?? "");
-    if (msg.toLowerCase().includes("activation")) {
-      return { status: "activation_required" as const, message: msg };
-    }
-
-    return {
-      status: "error" as const,
-      message:
-        msg ||
-        `Could not forward the message automatically right now. Please send directly to ${CONTACT_EMAIL}.`,
-    };
-  }
+  const inFlightRef = useRef(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (inFlightRef.current) return;
 
     const validation = parseContactSubmission({
       name,
@@ -112,19 +64,24 @@ export function ContactForm() {
     };
 
     const mailtoHref = buildContactMailtoHref(cleanPayload);
+    inFlightRef.current = true;
     setSubmitState({ status: "submitting" });
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15_000);
 
     try {
       const apiRes = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(cleanPayload),
+        signal: controller.signal,
       });
 
       const apiData = (await apiRes.json().catch(() => ({}))) as {
         ok?: boolean;
         provider?: string;
-        fallback?: string;
+        code?: string;
         error?: string;
         fieldErrors?: ContactFieldErrors;
         retryAfterSeconds?: number;
@@ -178,50 +135,25 @@ export function ContactForm() {
         return;
       }
 
-      if (apiData.fallback === "formsubmit") {
-        const relayResult = await submitViaFormSubmit(cleanPayload);
-        if (relayResult.status === "sent") {
-          setName("");
-          setEmail("");
-          setMessage("");
-          setErrors({});
-          setSubmitState({
-            status: "sent",
-            message: `Your message has been sent to ${CONTACT_EMAIL}. We will reply to ${cleanPayload.email}.`,
-          });
-          return;
-        }
-
-        if (relayResult.status === "activation_required") {
-          setSubmitState({
-            status: "activation_required",
-            message: `Form relay needs one-time confirmation in ${CONTACT_EMAIL}. Open the activation email sent there, or send directly from your email app below.`,
-            mailtoHref,
-          });
-          return;
-        }
-
-        setSubmitState({
-          status: "error",
-          message: relayResult.message,
-          mailtoHref,
-        });
-        return;
-      }
-
       setSubmitState({
         status: "error",
         message:
           apiData.error ||
-          `Unable to send message right now. Please email ${CONTACT_EMAIL} directly.`,
+          `Unable to send message right now. You can send the pre-filled email directly to ${CONTACT_EMAIL}.`,
         mailtoHref,
       });
-    } catch {
+    } catch (error) {
+      const timedOut = error instanceof Error && error.name === "AbortError";
       setSubmitState({
         status: "error",
-        message: `Network issue while sending. You can send the pre-filled email directly to ${CONTACT_EMAIL}.`,
+        message: timedOut
+          ? `The request timed out while contacting the server. You can send the pre-filled email directly to ${CONTACT_EMAIL}.`
+          : `Unable to reach the server right now. Check your connection or send the pre-filled email directly to ${CONTACT_EMAIL}.`,
         mailtoHref,
       });
+    } finally {
+      window.clearTimeout(timeoutId);
+      inFlightRef.current = false;
     }
   }
 
@@ -262,32 +194,6 @@ export function ContactForm() {
             <p className="mt-0.5 text-xs sm:text-sm text-[#166534] text-pretty">
               {submitState.message}
             </p>
-          </div>
-        </div>
-      )}
-
-      {submitState.status === "activation_required" && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="flex items-start gap-2.5 rounded-lg border border-[#2563EB]/30 bg-[#EFF6FF] p-4 text-sm text-[#1E3A8A]"
-        >
-          <Info
-            className="mt-0.5 size-4 shrink-0 text-[#2563EB]"
-            aria-hidden="true"
-          />
-          <div className="space-y-2.5">
-            <p className="font-medium">One-time inbox activation sent</p>
-            <p className="text-xs sm:text-sm text-[#1E40AF] text-pretty">
-              {submitState.message}
-            </p>
-            <a
-              href={submitState.mailtoHref}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#2563EB] px-4 text-xs sm:text-sm font-medium text-white transition-colors hover:bg-[#1D4ED8]"
-            >
-              <Mail className="size-4" aria-hidden="true" />
-              <span>Send via email app</span>
-            </a>
           </div>
         </div>
       )}

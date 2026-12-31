@@ -1,20 +1,18 @@
+import { createHash } from "node:crypto";
 import nodemailer from "nodemailer";
 import {
+  buildContactEmailTemplates,
   CONTACT_EMAIL,
   CONTACT_MAX_BODY_BYTES,
+  formatContactIstTimestamp,
   parseContactSubmission,
 } from "@/lib/contact";
 import { checkContactRateLimit } from "@/lib/rate-limit";
 import { getSiteUrl } from "@/lib/site";
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
+const DEDUP_WINDOW_MS = 60_000;
+const recentSubmissions = new Map<string, { expiresAt: number; provider: string }>();
+const inFlightSubmissions = new Map<string, Promise<void>>();
 
 function getAllowedOrigins(request: Request): Set<string> {
   const allowed = new Set<string>([getSiteUrl()]);
@@ -163,87 +161,96 @@ export async function POST(request: Request) {
 
   const { name, email, topic, message } = validation.data;
   const recipientEmail = process.env.CONTACT_TO_EMAIL?.trim() || CONTACT_EMAIL;
-  const subject = `[miul_tech] ${topic} — from ${name}`;
+  const dedupKey = createHash("sha256")
+    .update(`${email.toLowerCase()}|${topic}|${message}`)
+    .digest("hex")
+    .slice(0, 32);
 
-  const plainTextBody = [
-    "New contact inquiry on miul_tech",
-    "==================================",
-    `Name:  ${name}`,
-    `Email: ${email}`,
-    `Topic: ${topic}`,
-    "",
-    "Message:",
-    message,
-  ].join("\n");
+  const now = Date.now();
+  for (const [k, v] of recentSubmissions.entries()) {
+    if (v.expiresAt <= now) recentSubmissions.delete(k);
+  }
 
-  const htmlBody = `
-    <div style="font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; color: #111827; max-width: 600px; line-height: 1.6;">
-      <h2 style="font-size: 18px; margin: 0 0 12px;">New contact inquiry on miul_tech</h2>
-      <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 14px;">
-        <tr>
-          <td style="padding: 8px 12px; border: 1px solid #E5E7EB; background: #F8FAFC; font-weight: 600; width: 100px;">Name</td>
-          <td style="padding: 8px 12px; border: 1px solid #E5E7EB;">${escapeHtml(name)}</td>
-        </tr>
-        <tr>
-          <td style="padding: 8px 12px; border: 1px solid #E5E7EB; background: #F8FAFC; font-weight: 600;">Email</td>
-          <td style="padding: 8px 12px; border: 1px solid #E5E7EB;"><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></td>
-        </tr>
-        <tr>
-          <td style="padding: 8px 12px; border: 1px solid #E5E7EB; background: #F8FAFC; font-weight: 600;">Topic</td>
-          <td style="padding: 8px 12px; border: 1px solid #E5E7EB;">${escapeHtml(topic)}</td>
-        </tr>
-      </table>
-      <div style="padding: 14px; border: 1px solid #E5E7EB; border-radius: 8px; background: #FFFFFF; white-space: pre-wrap; font-size: 14px;">${escapeHtml(
-        message,
-      )}</div>
-    </div>
-  `.trim();
+  const cached = recentSubmissions.get(dedupKey);
+  if (cached && cached.expiresAt > now) {
+    return Response.json(
+      { ok: true, provider: cached.provider, deduplicated: true },
+      { headers: rateLimitHeaders },
+    );
+  }
 
-  let mailProviderAttempted = false;
-
-  // Provider 1: Resend API if configured
-  const resendApiKey = process.env.RESEND_API_KEY?.trim();
-  if (resendApiKey) {
-    mailProviderAttempted = true;
-    try {
-      const resendRes = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${resendApiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from:
-            process.env.RESEND_FROM_EMAIL?.trim() ||
-            "miul_tech Contact <onboarding@resend.dev>",
-          to: [recipientEmail],
-          reply_to: email,
-          subject,
-          text: plainTextBody,
-          html: htmlBody,
-        }),
-      });
-
-      if (resendRes.ok) {
-        return Response.json(
-          { ok: true, provider: "resend" },
-          { headers: rateLimitHeaders },
-        );
-      }
-      console.error("[contact] Resend provider returned status:", resendRes.status);
-    } catch (error) {
-      console.error("[contact] Resend request error:", sanitizeErrorCode(error));
+  const existingInFlight = inFlightSubmissions.get(dedupKey);
+  if (existingInFlight) {
+    await existingInFlight.catch(() => {});
+    const afterFlight = recentSubmissions.get(dedupKey);
+    if (afterFlight) {
+      return Response.json(
+        { ok: true, provider: afterFlight.provider, deduplicated: true },
+        { headers: rateLimitHeaders },
+      );
     }
   }
 
-  // Provider 2: Gmail / SMTP via Nodemailer if configured
-  const smtpPass =
-    process.env.GMAIL_APP_PASSWORD?.trim() || process.env.SMTP_PASS?.trim();
-  const smtpUser = process.env.SMTP_USER?.trim() || recipientEmail;
+  const submittedAtIst = formatContactIstTimestamp(new Date());
+  const { subject, text: plainTextBody, html: htmlBody } =
+    buildContactEmailTemplates(validation.data, submittedAtIst);
 
-  if (smtpPass && smtpUser) {
-    mailProviderAttempted = true;
-    try {
+  let mailProviderAttempted = false;
+  let resolveFlight!: () => void;
+  const flightPromise = new Promise<void>((res) => {
+    resolveFlight = res;
+  });
+  inFlightSubmissions.set(dedupKey, flightPromise);
+
+  try {
+    // Provider 1: Resend API if configured
+    const resendApiKey = process.env.RESEND_API_KEY?.trim();
+    if (resendApiKey) {
+      mailProviderAttempted = true;
+      try {
+        const resendRes = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${resendApiKey}`,
+            "Content-Type": "application/json",
+            "Idempotency-Key": `${dedupKey}-${Math.floor(now / DEDUP_WINDOW_MS)}`,
+          },
+          body: JSON.stringify({
+            from:
+              process.env.RESEND_FROM_EMAIL?.trim() ||
+              "miul_tech Contact <onboarding@resend.dev>",
+            to: [recipientEmail],
+            reply_to: email,
+            subject,
+            text: plainTextBody,
+            html: htmlBody,
+          }),
+          signal: AbortSignal.timeout(8000),
+        });
+
+        if (resendRes.ok) {
+          recentSubmissions.set(dedupKey, {
+            expiresAt: Date.now() + DEDUP_WINDOW_MS,
+            provider: "resend",
+          });
+          return Response.json(
+            { ok: true, provider: "resend" },
+            { headers: rateLimitHeaders },
+          );
+        }
+        console.error("[contact] Resend provider returned status:", resendRes.status);
+      } catch (error) {
+        console.error("[contact] Resend request error:", sanitizeErrorCode(error));
+      }
+    }
+
+    // Provider 2: Gmail / SMTP via Nodemailer if configured
+    const smtpPass =
+      process.env.GMAIL_APP_PASSWORD?.trim() || process.env.SMTP_PASS?.trim();
+    const smtpUser = process.env.SMTP_USER?.trim() || recipientEmail;
+
+    if (smtpPass && smtpUser) {
+      mailProviderAttempted = true;
       const smtpHost = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
       const smtpPort = Number(process.env.SMTP_PORT?.trim() || "465");
 
@@ -251,55 +258,77 @@ export async function POST(request: Request) {
         host: smtpHost,
         port: smtpPort,
         secure: smtpPort === 465,
+        connectionTimeout: 8000,
+        greetingTimeout: 8000,
+        socketTimeout: 10000,
         auth: {
           user: smtpUser,
           pass: smtpPass,
         },
       });
 
-      await transporter.sendMail({
-        from: `"miul_tech Contact" <${smtpUser}>`,
-        to: recipientEmail,
-        replyTo: `"${name.replaceAll('"', "")}" <${email}>`,
-        subject,
-        text: plainTextBody,
-        html: htmlBody,
-      });
+      try {
+        await transporter.sendMail({
+          from: `"miul_tech Contact" <${smtpUser}>`,
+          to: recipientEmail,
+          replyTo: {
+            name: name.replaceAll('"', ""),
+            address: email,
+          },
+          subject,
+          text: plainTextBody,
+          html: htmlBody,
+        });
 
-      return Response.json(
-        { ok: true, provider: "smtp" },
-        { headers: rateLimitHeaders },
-      );
-    } catch (error) {
-      console.error("[contact] SMTP delivery error:", sanitizeErrorCode(error));
+        recentSubmissions.set(dedupKey, {
+          expiresAt: Date.now() + DEDUP_WINDOW_MS,
+          provider: "smtp",
+        });
+        return Response.json(
+          { ok: true, provider: "smtp" },
+          { headers: rateLimitHeaders },
+        );
+      } catch (error) {
+        console.error("[contact] SMTP delivery error:", sanitizeErrorCode(error));
+        return Response.json(
+          {
+            ok: false,
+            code: "SMTP_FAILED",
+            error:
+              "Server mail delivery failed. Please use your email app below to contact us directly.",
+          },
+          { status: 502, headers: rateLimitHeaders },
+        );
+      } finally {
+        transporter.close();
+      }
+    }
+
+    if (mailProviderAttempted) {
       return Response.json(
         {
           ok: false,
+          code: "PROVIDER_UNAVAILABLE",
           error:
-            "Server mail delivery failed. Please use your email app below to contact us directly.",
+            "Email service is temporarily unavailable. Please try again shortly or use your email app below.",
         },
         { status: 502, headers: rateLimitHeaders },
       );
     }
-  }
 
-  if (mailProviderAttempted) {
+    console.error(
+      "[contact] No server email credentials configured (set GMAIL_APP_PASSWORD or RESEND_API_KEY).",
+    );
     return Response.json(
       {
         ok: false,
-        error:
-          "Email service is temporarily unavailable. Please try again shortly or use your email app below.",
+        code: "MAIL_NOT_CONFIGURED",
+        error: `Direct form relay is not configured on the server yet. Please use your email app below to message ${CONTACT_EMAIL}.`,
       },
-      { status: 502, headers: rateLimitHeaders },
+      { status: 503, headers: rateLimitHeaders },
     );
+  } finally {
+    inFlightSubmissions.delete(dedupKey);
+    resolveFlight();
   }
-
-  // No server credentials configured yet: hand off to FormSubmit browser relay
-  return Response.json(
-    {
-      ok: false,
-      fallback: "formsubmit",
-    },
-    { status: 200, headers: rateLimitHeaders },
-  );
 }

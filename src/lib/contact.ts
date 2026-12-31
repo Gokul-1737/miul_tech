@@ -180,3 +180,96 @@ export function buildContactMailtoHref(params: {
     lines.join("\n"),
   )}`;
 }
+
+export function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+/** Formats submission date & time in Indian Standard Time (Asia/Kolkata). */
+export function formatContactIstTimestamp(date: Date = new Date()): string {
+  const formatted = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  }).format(date);
+
+  return `${formatted} IST`;
+}
+
+/** Builds plain-text and HTML email bodies containing all contact fields and IST timestamp. */
+export function buildContactEmailTemplates(
+  data: ValidatedContactData,
+  submittedAtIst: string = formatContactIstTimestamp(),
+): { subject: string; text: string; html: string } {
+  const { name, email, topic, message } = data;
+  const subject = `[miul_tech] ${topic} — from ${name}`;
+
+  const text = [
+    "New contact inquiry on miul_tech",
+    "==================================",
+    `Name:         ${name}`,
+    `Email:        ${email}`,
+    `Topic:        ${topic}`,
+    `Submitted at: ${submittedAtIst}`,
+    "",
+    "Message:",
+    message,
+  ].join("\n");
+
+  const replyHref = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`Re: ${subject}`)}`;
+
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px;background-color:#F8FAFC;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#111827;">
+  <div style="max-width:600px;margin:0 auto;background-color:#FFFFFF;border:1px solid #E5E7EB;border-radius:10px;overflow:hidden;">
+    <div style="padding:20px 24px;border-bottom:1px solid #E5E7EB;background-color:#F8FAFC;">
+      <p style="margin:0 0 4px;font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#64748B;">miul_tech Contact Form</p>
+      <h1 style="margin:0;font-size:18px;font-weight:600;color:#111827;">New inquiry: ${escapeHtml(topic)}</h1>
+    </div>
+    <div style="padding:24px;">
+      <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:14px;">
+        <tr>
+          <td style="padding:9px 12px;border:1px solid #E5E7EB;background-color:#F8FAFC;font-weight:600;width:130px;color:#334155;">Name</td>
+          <td style="padding:9px 12px;border:1px solid #E5E7EB;color:#111827;">${escapeHtml(name)}</td>
+        </tr>
+        <tr>
+          <td style="padding:9px 12px;border:1px solid #E5E7EB;background-color:#F8FAFC;font-weight:600;color:#334155;">Email</td>
+          <td style="padding:9px 12px;border:1px solid #E5E7EB;"><a href="mailto:${escapeHtml(email)}" style="color:#2563EB;text-decoration:none;">${escapeHtml(email)}</a></td>
+        </tr>
+        <tr>
+          <td style="padding:9px 12px;border:1px solid #E5E7EB;background-color:#F8FAFC;font-weight:600;color:#334155;">Topic</td>
+          <td style="padding:9px 12px;border:1px solid #E5E7EB;color:#111827;">${escapeHtml(topic)}</td>
+        </tr>
+        <tr>
+          <td style="padding:9px 12px;border:1px solid #E5E7EB;background-color:#F8FAFC;font-weight:600;color:#334155;">Submitted (IST)</td>
+          <td style="padding:9px 12px;border:1px solid #E5E7EB;color:#475569;">${escapeHtml(submittedAtIst)}</td>
+        </tr>
+      </table>
+
+      <p style="margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#64748B;">Message</p>
+      <div style="padding:14px 16px;border:1px solid #E5E7EB;border-radius:8px;background-color:#F8FAFC;white-space:pre-wrap;font-size:14px;line-height:1.6;color:#111827;">${escapeHtml(
+        message,
+      )}</div>
+
+      <div style="margin-top:20px;">
+        <a href="${replyHref}" style="display:inline-block;padding:10px 16px;border-radius:6px;background-color:#2563EB;color:#FFFFFF;font-size:13px;font-weight:600;text-decoration:none;">Reply to ${escapeHtml(name)}</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+  `.trim();
+
+  return { subject, text, html };
+}
