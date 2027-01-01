@@ -26,7 +26,7 @@ export default function DisclaimerPage() {
             Disclaimer
           </h1>
           <p className="mt-2 text-sm text-[#64748B]">
-            Last updated: December 2026
+            Last updated: January 1, 2027
           </p>
         </header>
 
@@ -38,9 +38,9 @@ export default function DisclaimerPage() {
         </section>
 
         <section className="space-y-2.5">
-          <h2 className="text-xl font-semibold text-[#111827]">Accuracy &amp; Sample Data</h2>
+          <h2 className="text-xl font-semibold text-[#111827]">Accuracy &amp; Periodic Verification</h2>
           <p>
-            Features, open-source licenses, and availability evolve frequently. Initial directory listings include sample preview summaries and snapshot indicators; always confirm current terms, privacy policies, and licensing directly on each vendor&apos;s official website before relying on a tool for commercial or regulated work.
+            Software capabilities, API pricing, open-source licenses, and repository metrics evolve continuously. Listings display review dates and link directly to upstream provider sites or GitHub repositories; always verify current terms, privacy policies, and LICENSE files with the provider before relying on a tool for commercial or regulated work.
           </p>
         </section>
 

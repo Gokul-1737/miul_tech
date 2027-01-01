@@ -2,6 +2,20 @@ import type { NextConfig } from "next";
 
 const isProd = process.env.NODE_ENV === "production";
 const adsenseEnabled = process.env.NEXT_PUBLIC_ADSENSE_ENABLED === "true";
+const hasGoogleTag = Boolean(
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ||
+    process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim() ||
+    process.env.NEXT_PUBLIC_GTM_ID?.trim(),
+);
+const cmpOrigin = (() => {
+  const raw = process.env.NEXT_PUBLIC_CMP_SCRIPT_URL?.trim();
+  if (!raw) return null;
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return null;
+  }
+})();
 
 const LONG_EDGE_CACHE =
   "public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=86400";
@@ -13,6 +27,8 @@ function buildContentSecurityPolicy(): string {
     "'self'",
     "'unsafe-inline'",
     ...(!isProd ? ["'unsafe-eval'"] : []),
+    ...(hasGoogleTag ? ["https://www.googletagmanager.com", "https://www.googleadservices.com"] : []),
+    ...(cmpOrigin ? [cmpOrigin] : []),
     ...(adsenseEnabled
       ? ["https://pagead2.googlesyndication.com", "https://adservice.google.com"]
       : []),
@@ -20,16 +36,30 @@ function buildContentSecurityPolicy(): string {
 
   const connectSrc = [
     "'self'",
+    ...(hasGoogleTag
+      ? [
+          "https://www.google-analytics.com",
+          "https://analytics.google.com",
+          "https://www.googletagmanager.com",
+          "https://www.google.com",
+          "https://googleads.g.doubleclick.net",
+        ]
+      : []),
+    ...(cmpOrigin ? [cmpOrigin] : []),
     ...(adsenseEnabled
       ? [
           "https://pagead2.googlesyndication.com",
           "https://googleads.g.doubleclick.net",
+          "https://ep1.adtrafficquality.google",
+          "https://ep2.adtrafficquality.google",
         ]
       : []),
   ].join(" ");
 
   const frameSrc = [
     "'self'",
+    ...(hasGoogleTag ? ["https://www.googletagmanager.com"] : []),
+    ...(cmpOrigin ? [cmpOrigin] : []),
     ...(adsenseEnabled
       ? [
           "https://googleads.g.doubleclick.net",
@@ -68,6 +98,15 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async redirects() {
+    return [
+      {
+        source: "/pdf-tools",
+        destination: "/documents",
+        permanent: true,
+      },
+    ];
   },
   async headers() {
     return [

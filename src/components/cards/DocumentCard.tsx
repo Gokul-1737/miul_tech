@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Check, Download, Eye, FileText, Share2 } from "lucide-react";
 import type { StoredDocumentItem } from "@/types/directory";
 import { formatFileSize } from "@/lib/document-vault";
+import { trackDocumentDownload } from "@/lib/analytics";
+import { buildAbsoluteUrl } from "@/lib/site";
 
 interface DocumentCardProps {
   doc: StoredDocumentItem;
@@ -22,7 +24,7 @@ export function DocumentCard({ doc, onView }: DocumentCardProps) {
 
   async function handleShare() {
     if (!doc.publicUrl) return;
-    const fullUrl = new URL(doc.publicUrl, window.location.origin).toString();
+    const fullUrl = buildAbsoluteUrl(doc.publicUrl);
 
     try {
       if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
@@ -154,7 +156,10 @@ export function DocumentCard({ doc, onView }: DocumentCardProps) {
             <a
               href={doc.publicUrl}
               download={doc.fileName}
-              onClick={() => showStatus("Downloaded")}
+              onClick={() => {
+                trackDocumentDownload(doc);
+                showStatus("Downloaded");
+              }}
               className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-md bg-[#2563EB] px-3 text-xs sm:text-[13px] font-medium text-white transition-colors hover:bg-[#1D4ED8]"
             >
               <Download className="size-3.5" aria-hidden="true" />

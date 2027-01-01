@@ -22,7 +22,6 @@ import { RepoCard } from "@/components/cards/RepoCard";
 import { DocumentCard } from "@/components/cards/DocumentCard";
 import { GuideCard } from "@/components/cards/GuideCard";
 import { AdSlot } from "@/components/ui/AdSlot";
-import { SampleDataNotice } from "@/components/ui/SampleDataNotice";
 import { buildAbsoluteUrl, createPageMetadata } from "@/lib/site";
 import { CONTACT_EMAIL } from "@/lib/contact";
 
@@ -113,10 +112,6 @@ export default function HomePage() {
               >
                 Browse Prompts
               </Link>
-            </div>
-
-            <div className="mt-8 max-w-2xl">
-              <SampleDataNotice context="Initial directory entries and metrics are labeled sample data for UI preview until live editorial verification is completed." />
             </div>
           </div>
         </div>

@@ -18,7 +18,7 @@ const SOURCE_OPTIONS: Array<"All" | SourceStatus> = [
   "Proprietary",
 ];
 
-type SortOption = "popular" | "name" | "updated";
+type SortOption = "featured" | "name" | "updated";
 
 function ToolsUrlSync({
   onSync,
@@ -42,7 +42,7 @@ export function ToolsDirectoryClient() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"All" | ToolCategory>("All");
   const [sourceStatus, setSourceStatus] = useState<"All" | SourceStatus>("All");
-  const [sortBy, setSortBy] = useState<SortOption>("popular");
+  const [sortBy, setSortBy] = useState<SortOption>("featured");
   const [currentPage, setCurrentPage] = useState(1);
 
   const handleUrlSync = useCallback(
@@ -74,7 +74,7 @@ export function ToolsDirectoryClient() {
     return [...matched].sort((a, b) => {
       if (sortBy === "name") return a.name.localeCompare(b.name);
       if (sortBy === "updated") return b.updatedAt.localeCompare(a.updatedAt);
-      return b.popularityScore - a.popularityScore;
+      return a.editorialOrder - b.editorialOrder;
     });
   }, [query, category, sourceStatus, sortBy]);
 
@@ -89,7 +89,7 @@ export function ToolsDirectoryClient() {
     setQuery("");
     setCategory("All");
     setSourceStatus("All");
-    setSortBy("popular");
+    setSortBy("featured");
     setCurrentPage(1);
   }
 
@@ -152,9 +152,9 @@ export function ToolsDirectoryClient() {
                 }}
                 className="min-h-11 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm text-[#111827] focus:border-[#2563EB] focus:outline-none"
               >
-                <option value="popular">Sort: Popular</option>
+                <option value="featured">Sort: Featured</option>
                 <option value="name">Sort: Name (A–Z)</option>
-                <option value="updated">Sort: Recently Updated</option>
+                <option value="updated">Sort: Recently Reviewed</option>
               </select>
             </div>
           </div>

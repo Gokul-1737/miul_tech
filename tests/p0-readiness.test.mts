@@ -24,12 +24,13 @@ import {
   checkContactRateLimit,
   extractClientIp,
 } from "../src/lib/rate-limit.ts";
+import { GET as getAdsTxt } from "../src/app/ads.txt/route.ts";
 import { AI_TOOLS } from "../src/data/ai-tools.ts";
 import { PROMPTS } from "../src/data/prompts.ts";
 import { GITHUB_REPOS } from "../src/data/github-repos.ts";
 import { GUIDES } from "../src/data/guides.ts";
 
-test("getSiteUrl resolves NEXT_PUBLIC_SITE_URL, preview VERCEL_URL, and https://miultech.vercel.app fallback", () => {
+test("getSiteUrl resolves NEXT_PUBLIC_SITE_URL, preview VERCEL_URL, and https://www.miultech.top fallback", () => {
   const originalSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
   const originalVercelEnv = process.env.VERCEL_ENV;
   const originalVercelUrl = process.env.VERCEL_URL;
@@ -39,7 +40,7 @@ test("getSiteUrl resolves NEXT_PUBLIC_SITE_URL, preview VERCEL_URL, and https://
     delete process.env.VERCEL_ENV;
     delete process.env.VERCEL_URL;
     assert.equal(getSiteUrl(), DEFAULT_SITE_URL);
-    assert.equal(getSiteUrl(), "https://miultech.vercel.app");
+    assert.equal(getSiteUrl(), "https://www.miultech.top");
 
     process.env.VERCEL_ENV = "preview";
     process.env.VERCEL_URL = "miul-tech-git-feature.vercel.app";
@@ -143,11 +144,35 @@ test("extractClientIp and checkContactRateLimit enforce 5 requests per window pe
   assert.ok(blocked.retryAfterSeconds > 0);
 });
 
-test("indexing rules keep editorial pages indexable and exclude sample metric GitHub snapshots", () => {
+test("indexing rules keep verified editorial pages and repositories indexable", () => {
   assert.ok(AI_TOOLS.every(isToolIndexable));
   assert.ok(PROMPTS.every(isPromptIndexable));
   assert.ok(GUIDES.every(isGuideIndexable));
-  assert.equal(GITHUB_REPOS.some(isRepoIndexable), false);
+  assert.ok(GITHUB_REPOS.every(isRepoIndexable));
+});
+
+test("ads.txt returns 404 without real publisher ID and 200 when valid AdSense ID is configured", async () => {
+  const origClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
+  const origRecord = process.env.ADSENSE_ADS_TXT_RECORD;
+  try {
+    delete process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
+    delete process.env.ADSENSE_ADS_TXT_RECORD;
+    const unconfigured = getAdsTxt();
+    assert.equal(unconfigured.status, 404);
+
+    process.env.NEXT_PUBLIC_ADSENSE_CLIENT = "ca-pub-1234567890123456";
+    const configured = getAdsTxt();
+    assert.equal(configured.status, 200);
+    assert.equal(
+      (await configured.text()).trim(),
+      "google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0",
+    );
+  } finally {
+    if (origClient !== undefined) process.env.NEXT_PUBLIC_ADSENSE_CLIENT = origClient;
+    else delete process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
+    if (origRecord !== undefined) process.env.ADSENSE_ADS_TXT_RECORD = origRecord;
+    else delete process.env.ADSENSE_ADS_TXT_RECORD;
+  }
 });
 
 test("createPageMetadata populates canonical, OpenGraph, Twitter, and robots directives", () => {

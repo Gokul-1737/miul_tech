@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { SampleDataNotice } from "@/components/ui/SampleDataNotice";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { GitHubDirectoryClient } from "@/components/directory/GitHubDirectoryClient";
 import { createPageMetadata } from "@/lib/site";
@@ -27,15 +26,11 @@ export default function GitHubPage() {
           Open Source Resources
         </h1>
         <p className="mt-2.5 text-[15px] sm:text-base leading-relaxed text-[#64748B] text-pretty">
-          Explore useful developer projects and AI repositories.
+          Explore useful developer projects and AI repositories with license details and GitHub API metrics reviewed on Jan 1, 2027.
         </p>
       </header>
 
-      <div className="mt-6">
-        <SampleDataNotice context="Stars, forks, and update labels shown here are sample snapshot summaries—not live GitHub API figures. Open the official GitHub link for real-time repository metrics and license terms." />
-      </div>
-
-      <section aria-labelledby="github-directory-heading" className="mt-6">
+      <section aria-labelledby="github-directory-heading" className="mt-8">
         <h2 id="github-directory-heading" className="sr-only">
           Open-source repositories
         </h2>

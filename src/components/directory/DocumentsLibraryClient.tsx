@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { PUBLIC_DOCUMENTS } from "@/data/stored-documents";
 import { formatFileSize } from "@/lib/document-vault";
+import { trackDocumentDownload } from "@/lib/analytics";
+import { buildAbsoluteUrl } from "@/lib/site";
 import type { StoredDocumentItem } from "@/types/directory";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { DocumentCard } from "@/components/cards/DocumentCard";
@@ -101,7 +103,7 @@ export function DocumentsLibraryClient() {
 
   async function handleModalShare(doc: StoredDocumentItem) {
     if (!doc.publicUrl) return;
-    const fullUrl = new URL(doc.publicUrl, window.location.origin).toString();
+    const fullUrl = buildAbsoluteUrl(doc.publicUrl);
 
     try {
       if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
@@ -293,6 +295,7 @@ export function DocumentsLibraryClient() {
                   <a
                     href={activeDoc.publicUrl}
                     download={activeDoc.fileName}
+                    onClick={() => trackDocumentDownload(activeDoc)}
                     className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-[#2563EB] px-3.5 text-xs sm:text-[13px] font-medium text-white hover:bg-[#1D4ED8] transition-colors"
                   >
                     <Download className="size-3.5" aria-hidden="true" />

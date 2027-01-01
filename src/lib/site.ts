@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const DEFAULT_SITE_URL = "https://miultech.vercel.app";
+export const DEFAULT_SITE_URL = "https://www.miultech.top";
 
 function normalizeOrigin(rawUrl: string | undefined): string | null {
   if (!rawUrl) return null;

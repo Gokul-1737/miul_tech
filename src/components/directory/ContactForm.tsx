@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2, Mail, Send } from "lucide-react";
+import { trackContactConversion } from "@/lib/analytics";
 import {
   buildContactMailtoHref,
   CONTACT_EMAIL,
@@ -118,6 +119,7 @@ export function ContactForm() {
           return;
         }
 
+        trackContactConversion();
         setName("");
         setEmail("");
         setMessage("");

@@ -225,10 +225,16 @@ export default async function AiToolDetailPage(
                 <dd className="font-medium text-[#111827]">{tool.license}</dd>
               </div>
               <div className="flex items-center justify-between py-3">
-                <dt className="text-[#64748B]">Updated</dt>
+                <dt className="text-[#64748B]">Reviewed</dt>
                 <dd className="font-medium text-[#111827] tabular-nums">{tool.updatedAt}</dd>
               </div>
             </dl>
+
+            {tool.sourceNote && (
+              <p className="border-t border-[#E5E7EB] pt-3 text-xs leading-relaxed text-[#64748B]">
+                {tool.sourceNote}
+              </p>
+            )}
           </div>
         </aside>
       </div>

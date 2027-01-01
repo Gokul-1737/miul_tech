@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Check, Copy, Link2, Share2 } from "lucide-react";
+import { buildAbsoluteUrl } from "@/lib/site";
 
 interface ShareButtonProps {
   title: string;
@@ -9,15 +10,6 @@ interface ShareButtonProps {
   path: string;
   variant?: "icon" | "bar";
   className?: string;
-}
-
-const emptySubscribe = () => () => {};
-
-function buildShareUrl(path: string): string {
-  if (typeof window === "undefined") {
-    return path;
-  }
-  return new URL(path, window.location.origin).toString();
 }
 
 export function ShareButton({
@@ -29,12 +21,7 @@ export function ShareButton({
 }: ShareButtonProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const origin = useSyncExternalStore(
-    emptySubscribe,
-    () => window.location.origin,
-    () => "",
-  );
-  const shareUrl = origin ? new URL(path, origin).toString() : path;
+  const shareUrl = buildAbsoluteUrl(path);
   const containerRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
 
@@ -65,9 +52,8 @@ export function ShareButton({
   }, [menuOpen]);
 
   async function copyCurrentUrl() {
-    const fullUrl = buildShareUrl(path);
     try {
-      await navigator.clipboard.writeText(fullUrl);
+      await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -76,14 +62,12 @@ export function ShareButton({
   }
 
   async function handleShareAction() {
-    const fullUrl = buildShareUrl(path);
-
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
         await navigator.share({
           title,
           text,
-          url: fullUrl,
+          url: shareUrl,
         });
         return;
       } catch (err) {

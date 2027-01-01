@@ -8,9 +8,12 @@ import "@fontsource/jetbrains-mono/500.css";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { GoogleTagsAndConsent } from "@/components/analytics/GoogleTagsAndConsent";
 import { getSiteUrl } from "@/lib/site";
 
 const siteUrl = getSiteUrl();
+const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim();
+const hasValidAdSenseClient = Boolean(adsenseClient && /^ca-pub-\d{10,20}$/.test(adsenseClient));
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -39,6 +42,13 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  ...(hasValidAdSenseClient && adsenseClient
+    ? {
+        other: {
+          "google-adsense-account": adsenseClient,
+        },
+      }
+    : {}),
 };
 
 export const viewport: Viewport = {
@@ -62,6 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
+        <GoogleTagsAndConsent />
       </body>
     </html>
   );

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { GUIDES } from "@/data/guides";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { GuideCard } from "@/components/cards/GuideCard";
-import { SampleDataNotice } from "@/components/ui/SampleDataNotice";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { createPageMetadata } from "@/lib/site";
 
@@ -31,10 +30,6 @@ export default function GuidesPage() {
           Practical workflows, evaluation checklists, and plain-English explanations for working with AI tools and open-source utilities.
         </p>
       </header>
-
-      <div className="mt-6">
-        <SampleDataNotice context="Editorial guides below are initial sample articles structured for readability and search clarity." />
-      </div>
 
       <section aria-labelledby="guides-directory-heading" className="mt-8">
         <h2 id="guides-directory-heading" className="sr-only">

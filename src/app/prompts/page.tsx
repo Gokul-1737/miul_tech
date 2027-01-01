@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { SampleDataNotice } from "@/components/ui/SampleDataNotice";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { PromptsDirectoryClient } from "@/components/directory/PromptsDirectoryClient";
 import { createPageMetadata } from "@/lib/site";
@@ -31,11 +30,7 @@ export default function PromptsPage() {
         </p>
       </header>
 
-      <div className="mt-6">
-        <SampleDataNotice context="Prompt templates and example outputs are curated sample editorial entries ready to adapt to your workflow." />
-      </div>
-
-      <section aria-labelledby="prompts-directory-heading" className="mt-6">
+      <section aria-labelledby="prompts-directory-heading" className="mt-8">
         <h2 id="prompts-directory-heading" className="sr-only">
           Prompt library
         </h2>

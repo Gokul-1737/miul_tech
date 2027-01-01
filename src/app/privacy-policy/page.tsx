@@ -27,28 +27,28 @@ export default function PrivacyPolicyPage() {
             Privacy Policy
           </h1>
           <p className="mt-2 text-sm text-[#64748B]">
-            Last updated: December 2026 (Template ready for publisher legal review)
+            Last updated: January 1, 2027
           </p>
         </header>
 
         <section className="space-y-2.5">
           <h2 className="text-xl font-semibold text-[#111827]">1. Information We Collect</h2>
           <p>
-            miul_tech is a public informational directory. You can browse tool descriptions, prompts, repository summaries, and guides without creating an account. If you choose to contact us via our contact form or email, we collect only the name, email address, and message details you submit to respond to your inquiry.
+            miul_tech (https://www.miultech.top) is a public informational directory. You can browse tool profiles, prompts, repository references, PDF checklists, and guides without creating an account. If you submit our contact form, we process only the name, email address, topic, and message you enter solely to deliver your inquiry to {CONTACT_EMAIL} and reply to you.
           </p>
         </section>
 
         <section className="space-y-2.5">
-          <h2 className="text-xl font-semibold text-[#111827]">2. Log Data &amp; Essential Storage</h2>
+          <h2 className="text-xl font-semibold text-[#111827]">2. Server Logs, Spam Protection &amp; Essential Storage</h2>
           <p>
-            Standard web hosting servers may record technical request logs (such as IP address, browser type, referring URL, and timestamps) for security, abuse prevention, and site reliability.
+            Our hosting infrastructure may record standard technical request logs (IP address, user agent, timestamps) for security and uptime. Contact form submissions use a one-way cryptographic hash of the requester IP address solely for temporary rate-limiting and abuse prevention; raw contact messages are not stored in a user database.
           </p>
         </section>
 
         <section className="space-y-2.5">
-          <h2 className="text-xl font-semibold text-[#111827]">3. Advertising &amp; Google AdSense</h2>
+          <h2 className="text-xl font-semibold text-[#111827]">3. Analytics, Advertising &amp; Consent</h2>
           <p>
-            When Google AdSense is enabled on this site, Google and its partners may use cookies or similar technologies to serve ads based on prior visits to this website or other websites. Users may opt out of personalized advertising by visiting Google Ads Settings or industry opt-out portals. No advertisements are displayed until valid publisher configuration and approval are active.
+            When Google Analytics, Google Ads conversion measurement, or Google AdSense is enabled with valid publisher configuration and consent controls, Google and its partners may use cookies or local identifiers in accordance with applicable regional consent choices (including EEA, UK, and Switzerland Consent Mode signals). You can review or adjust advertising preferences via Google Ads Settings or your browser settings. No third-party advertisements are displayed unless publisher review and consent requirements are active.
           </p>
         </section>
 

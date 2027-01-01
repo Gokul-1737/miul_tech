@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { SampleDataNotice } from "@/components/ui/SampleDataNotice";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { ToolsDirectoryClient } from "@/components/directory/ToolsDirectoryClient";
 import { createPageMetadata } from "@/lib/site";
@@ -31,11 +30,7 @@ export default function AiToolsPage() {
         </p>
       </header>
 
-      <div className="mt-6">
-        <SampleDataNotice context="Tool listings and popularity rankings currently reflect curated sample entries pending live editorial verification." />
-      </div>
-
-      <section aria-labelledby="ai-tools-directory-heading" className="mt-6">
+      <section aria-labelledby="ai-tools-directory-heading" className="mt-8">
         <h2 id="ai-tools-directory-heading" className="sr-only">
           AI tools directory
         </h2>

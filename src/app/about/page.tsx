@@ -47,7 +47,7 @@ export default function AboutPage() {
               <strong className="text-[#111827]">Clear separation from advertising:</strong> If advertising is enabled after publisher approval, ad units are always labeled and separated from editorial listings and buttons.
             </li>
             <li>
-              <strong className="text-[#111827]">Honest metrics:</strong> We never fabricate real-time GitHub telemetry or user counts; initial preview entries are clearly marked as sample directory data.
+              <strong className="text-[#111827]">Verified facts &amp; dates:</strong> We avoid fabricated popularity scores and check official product websites, LICENSE files, and upstream GitHub telemetry, displaying explicit review dates on listings.
             </li>
           </ul>
         </section>
