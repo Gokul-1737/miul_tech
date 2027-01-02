@@ -9,22 +9,24 @@ export function PromptCard({ prompt }: { prompt: PromptItem }) {
   return (
     <article className="group flex h-full flex-col rounded-lg border border-[#E5E7EB] bg-white transition-colors hover:border-[#CBD5E1]">
       {/* Visual Cover Preview */}
-      <Link
-        href={`/prompts/${prompt.slug}`}
-        aria-label={`Open ${prompt.title}`}
-        className="relative block aspect-[16/10] w-full overflow-hidden rounded-t-lg border-b border-[#E5E7EB] bg-[#F8FAFC]"
-      >
-        <Image
-          src={prompt.coverImage}
-          alt={prompt.coverAlt}
-          width={640}
-          height={400}
-          className="size-full object-cover transition-transform duration-150 group-hover:scale-[1.02]"
-        />
-        <span className="absolute left-3 top-3 inline-flex items-center rounded-md border border-[#E5E7EB] bg-white/95 px-2 py-0.5 text-[11px] font-medium text-[#111827]">
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-t-lg border-b border-[#E5E7EB] bg-[#F8FAFC]">
+        <Link
+          href={`/prompts/${prompt.slug}`}
+          aria-label={`Open ${prompt.title}`}
+          className="block size-full"
+        >
+          <Image
+            src={prompt.coverImage}
+            alt={prompt.coverAlt}
+            width={640}
+            height={400}
+            className="size-full object-cover transition-transform duration-150 group-hover:scale-[1.02]"
+          />
+        </Link>
+        <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center rounded-md border border-[#E5E7EB] bg-white/95 px-2 py-0.5 text-[11px] font-medium text-[#111827]">
           {prompt.category} · {prompt.platform}
         </span>
-      </Link>
+      </div>
 
       {/* Actions & Compact Prompt Box Directly Below Image */}
       <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">

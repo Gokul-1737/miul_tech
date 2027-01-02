@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { SampleDataNotice } from "@/components/ui/SampleDataNotice";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { PromptsDirectoryClient } from "@/components/directory/PromptsDirectoryClient";
+import { createPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Explore AI Prompts",
   description:
     "Practical, structured prompts with example inputs, outputs, and copy-ready templates for ChatGPT, Claude, and Gemini.",
-};
+  path: "/prompts",
+});
 
 export default function PromptsPage() {
   return (
@@ -29,13 +30,12 @@ export default function PromptsPage() {
         </p>
       </header>
 
-      <div className="mt-6">
-        <SampleDataNotice context="Prompt templates and example outputs are curated sample editorial entries ready to adapt to your workflow." />
-      </div>
-
-      <div className="mt-6">
+      <section aria-labelledby="prompts-directory-heading" className="mt-8">
+        <h2 id="prompts-directory-heading" className="sr-only">
+          Prompt library
+        </h2>
         <PromptsDirectoryClient />
-      </div>
+      </section>
 
       <AdSlot slotId="prompts-directory-bottom" />
     </div>

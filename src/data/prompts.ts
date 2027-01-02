@@ -46,7 +46,7 @@ Raw notes:
       "Delete empty headings if the model leaves any placeholder lines behind.",
     ],
     relatedSlugs: ["code-review-risk-audit", "executive-decision-memo", "documentation-gap-finder"],
-    isSampleData: true,
+    isSampleData: false,
   },
   {
     slug: "code-review-risk-audit",
@@ -91,7 +91,7 @@ Diff:
       "Treat every finding as a hypothesis to verify against your surrounding middleware and tests.",
     ],
     relatedSlugs: ["technical-changelog-editor", "sql-query-explainer", "documentation-gap-finder"],
-    isSampleData: true,
+    isSampleData: false,
   },
   {
     slug: "academic-paper-synthesis",
@@ -126,7 +126,7 @@ Source text:
       "Double-check every quoted number against the paper before citing it externally.",
     ],
     relatedSlugs: ["executive-decision-memo", "technical-changelog-editor", "seo-content-brief-builder"],
-    isSampleData: true,
+    isSampleData: false,
   },
   {
     slug: "executive-decision-memo",
@@ -171,7 +171,7 @@ Raw notes:
       "Edit cost figures to match your actual vendor quotes before sharing.",
     ],
     relatedSlugs: ["technical-changelog-editor", "academic-paper-synthesis", "seo-content-brief-builder"],
-    isSampleData: true,
+    isSampleData: false,
   },
   {
     slug: "sql-query-explainer",
@@ -208,7 +208,7 @@ GROUP BY u.id;`,
       "Run EXPLAIN ANALYZE on staging data before deploying index changes.",
     ],
     relatedSlugs: ["code-review-risk-audit", "documentation-gap-finder", "technical-changelog-editor"],
-    isSampleData: true,
+    isSampleData: false,
   },
   {
     slug: "documentation-gap-finder",
@@ -240,7 +240,7 @@ Documentation:
       "Verify every suggested command locally before updating your docs.",
     ],
     relatedSlugs: ["technical-changelog-editor", "code-review-risk-audit", "executive-decision-memo"],
-    isSampleData: true,
+    isSampleData: false,
   },
   {
     slug: "seo-content-brief-builder",
@@ -271,7 +271,7 @@ Constraints:
       "Never publish raw generated outlines without adding verifiable first-hand insights.",
     ],
     relatedSlugs: ["academic-paper-synthesis", "executive-decision-memo", "technical-changelog-editor"],
-    isSampleData: true,
+    isSampleData: false,
   },
   {
     slug: "meeting-action-extractor",
@@ -307,7 +307,7 @@ Transcript:
       "Confirm unassigned action items directly with attendees.",
     ],
     relatedSlugs: ["executive-decision-memo", "academic-paper-synthesis", "documentation-gap-finder"],
-    isSampleData: true,
+    isSampleData: false,
   },
 ];
 

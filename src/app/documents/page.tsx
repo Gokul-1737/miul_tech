@@ -1,24 +1,15 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { DocumentsLibraryClient } from "@/components/directory/DocumentsLibraryClient";
+import { createPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Documents",
   description:
     "View PDF reference documents directly in your browser, download copies, and share them easily.",
-};
-
-function DocumentsFallback() {
-  return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-      {Array.from({ length: 3 }).map((_, idx) => (
-        <div key={idx} className="h-52 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-5" />
-      ))}
-    </div>
-  );
-}
+  path: "/documents",
+});
 
 export default function DocumentsPage() {
   return (
@@ -39,11 +30,12 @@ export default function DocumentsPage() {
         </p>
       </header>
 
-      <div className="mt-8">
-        <Suspense fallback={<DocumentsFallback />}>
-          <DocumentsLibraryClient />
-        </Suspense>
-      </div>
+      <section aria-labelledby="documents-directory-heading" className="mt-8">
+        <h2 id="documents-directory-heading" className="sr-only">
+          Reference documents
+        </h2>
+        <DocumentsLibraryClient />
+      </section>
 
       <AdSlot slotId="documents-library-bottom" />
     </div>

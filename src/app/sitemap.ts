@@ -3,12 +3,17 @@ import { AI_TOOLS } from "@/data/ai-tools";
 import { PROMPTS } from "@/data/prompts";
 import { GITHUB_REPOS } from "@/data/github-repos";
 import { GUIDES } from "@/data/guides";
+import { buildAbsoluteUrl } from "@/lib/site";
+import {
+  isGuideIndexable,
+  isPromptIndexable,
+  isRepoIndexable,
+  isToolIndexable,
+} from "@/lib/indexing";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://miultech.example";
-
   const staticRoutes = [
-    "",
+    "/",
     "/ai-tools",
     "/prompts",
     "/github",
@@ -21,18 +26,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/disclaimer",
     "/cookie-policy",
   ].map((route) => ({
-    url: `${baseUrl}${route}`,
+    url: buildAbsoluteUrl(route),
     changeFrequency: "weekly" as const,
-    priority: route === "" ? 1 : 0.8,
+    priority: route === "/" ? 1 : 0.8,
   }));
 
-  const dynamicRoutes = [
-    ...AI_TOOLS.map((t) => `/ai-tools/${t.slug}`),
-    ...PROMPTS.map((p) => `/prompts/${p.slug}`),
-    ...GITHUB_REPOS.map((r) => `/github/${r.slug}`),
-    ...GUIDES.map((g) => `/guides/${g.slug}`),
-  ].map((route) => ({
-    url: `${baseUrl}${route}`,
+  const dynamicPaths = [
+    ...AI_TOOLS.filter(isToolIndexable).map((t) => `/ai-tools/${t.slug}`),
+    ...PROMPTS.filter(isPromptIndexable).map((p) => `/prompts/${p.slug}`),
+    ...GITHUB_REPOS.filter(isRepoIndexable).map((r) => `/github/${r.slug}`),
+    ...GUIDES.filter(isGuideIndexable).map((g) => `/guides/${g.slug}`),
+  ];
+
+  const uniqueDynamicPaths = Array.from(new Set(dynamicPaths));
+
+  const dynamicRoutes = uniqueDynamicPaths.map((route) => ({
+    url: buildAbsoluteUrl(route),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));

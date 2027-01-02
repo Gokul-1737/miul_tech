@@ -11,6 +11,7 @@ const LANGUAGES: Array<"All" | GitHubRepo["language"]> = [
   "All",
   "Python",
   "TypeScript",
+  "Svelte",
   "Go",
   "Rust",
 ];

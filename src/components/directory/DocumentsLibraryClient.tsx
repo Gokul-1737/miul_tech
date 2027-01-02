@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Check,
@@ -13,31 +13,53 @@ import {
 } from "lucide-react";
 import { PUBLIC_DOCUMENTS } from "@/data/stored-documents";
 import { formatFileSize } from "@/lib/document-vault";
+import { trackDocumentDownload } from "@/lib/analytics";
+import { buildAbsoluteUrl } from "@/lib/site";
 import type { StoredDocumentItem } from "@/types/directory";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { DocumentCard } from "@/components/cards/DocumentCard";
+import { trapDialogFocus } from "@/lib/focus-trap";
 
 const CATEGORIES = Array.from(
   new Set(PUBLIC_DOCUMENTS.map((doc) => doc.category)),
 );
 
-export function DocumentsLibraryClient() {
+function DocumentViewSync({
+  onSync,
+}: {
+  onSync: (viewId: string | null) => void;
+}) {
   const searchParams = useSearchParams();
-  const initialViewId = searchParams.get("view");
+  const viewId = searchParams.get("view");
+  const prevViewIdRef = useRef<string | null>(null);
 
+  useEffect(() => {
+    if (viewId === prevViewIdRef.current) return;
+    prevViewIdRef.current = viewId;
+    onSync(viewId);
+  }, [viewId, onSync]);
+
+  return null;
+}
+
+export function DocumentsLibraryClient() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("All");
-  const [activeDoc, setActiveDoc] = useState<StoredDocumentItem | null>(() =>
-    initialViewId
-      ? PUBLIC_DOCUMENTS.find((doc) => doc.id === initialViewId) ?? null
-      : null,
-  );
+  const [activeDoc, setActiveDoc] = useState<StoredDocumentItem | null>(null);
+
+  const handleViewSync = useCallback((viewId: string | null) => {
+    setActiveDoc(
+      viewId ? (PUBLIC_DOCUMENTS.find((doc) => doc.id === viewId) ?? null) : null,
+    );
+  }, []);
   const [modalShareStatus, setModalShareStatus] = useState<string | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!activeDoc) return;
 
+    const previousFocused = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const raf = window.requestAnimationFrame(() => {
@@ -48,7 +70,9 @@ export function DocumentsLibraryClient() {
       if (e.key === "Escape") {
         e.preventDefault();
         setActiveDoc(null);
+        return;
       }
+      trapDialogFocus(dialogRef.current, e);
     }
 
     window.addEventListener("keydown", onKeyDown);
@@ -56,6 +80,7 @@ export function DocumentsLibraryClient() {
       window.cancelAnimationFrame(raf);
       window.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
+      previousFocused?.focus();
     };
   }, [activeDoc]);
 
@@ -78,7 +103,7 @@ export function DocumentsLibraryClient() {
 
   async function handleModalShare(doc: StoredDocumentItem) {
     if (!doc.publicUrl) return;
-    const fullUrl = new URL(doc.publicUrl, window.location.origin).toString();
+    const fullUrl = buildAbsoluteUrl(doc.publicUrl);
 
     try {
       if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
@@ -126,6 +151,9 @@ export function DocumentsLibraryClient() {
 
   return (
     <div className="space-y-6">
+      <Suspense fallback={null}>
+        <DocumentViewSync onSync={handleViewSync} />
+      </Suspense>
       {/* Search & Category Filter */}
       <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-4 sm:p-5 space-y-4">
         <SearchInput
@@ -227,6 +255,7 @@ export function DocumentsLibraryClient() {
           onClick={() => setActiveDoc(null)}
         >
           <div
+            ref={dialogRef}
             className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border border-[#E5E7EB] bg-white"
             onClick={(e) => e.stopPropagation()}
           >
@@ -266,6 +295,7 @@ export function DocumentsLibraryClient() {
                   <a
                     href={activeDoc.publicUrl}
                     download={activeDoc.fileName}
+                    onClick={() => trackDocumentDownload(activeDoc)}
                     className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-[#2563EB] px-3.5 text-xs sm:text-[13px] font-medium text-white hover:bg-[#1D4ED8] transition-colors"
                   >
                     <Download className="size-3.5" aria-hidden="true" />
@@ -307,7 +337,11 @@ export function DocumentsLibraryClient() {
             </div>
 
             {/* Viewer Content */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+            <div
+              tabIndex={0}
+              aria-label={`${activeDoc.title} preview`}
+              className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 focus-visible:outline-2 focus-visible:outline-[#2563EB] focus-visible:-outline-offset-2"
+            >
               {activeDoc.publicUrl && activeDoc.format === "PDF" && (
                 <iframe
                   src={activeDoc.publicUrl}

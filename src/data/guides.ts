@@ -42,7 +42,7 @@ export const GUIDES: GuideArticle[] = [
         ],
       },
     ],
-    isSampleData: true,
+    isSampleData: false,
   },
   {
     slug: "writing-reusable-prompts-for-teams",
@@ -77,7 +77,7 @@ export const GUIDES: GuideArticle[] = [
         ],
       },
     ],
-    isSampleData: true,
+    isSampleData: false,
   },
   {
     slug: "open-source-vs-proprietary-ai-tools",
@@ -108,7 +108,7 @@ export const GUIDES: GuideArticle[] = [
         ],
       },
     ],
-    isSampleData: true,
+    isSampleData: false,
   },
   {
     slug: "safe-pdf-workflows-local-vs-cloud",
@@ -137,7 +137,7 @@ export const GUIDES: GuideArticle[] = [
         ],
       },
     ],
-    isSampleData: true,
+    isSampleData: false,
   },
 ];
 

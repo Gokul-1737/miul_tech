@@ -22,13 +22,17 @@ import { RepoCard } from "@/components/cards/RepoCard";
 import { DocumentCard } from "@/components/cards/DocumentCard";
 import { GuideCard } from "@/components/cards/GuideCard";
 import { AdSlot } from "@/components/ui/AdSlot";
-import { SampleDataNotice } from "@/components/ui/SampleDataNotice";
+import { buildAbsoluteUrl, createPageMetadata } from "@/lib/site";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
-export const metadata: Metadata = {
-  title: "miul_tech — Minimalist AI Tools, Prompts & Open-Source Directory",
+export const metadata: Metadata = createPageMetadata({
+  title: {
+    absolute: "miul_tech — Minimalist AI Tools, Prompts & Open-Source Directory",
+  },
   description:
-    "Explore useful AI platforms, discover practical prompts, browse open-source GitHub repositories, and find online PDF utilities.",
-};
+    "Explore useful AI platforms, discover practical prompts, browse open-source GitHub repositories, and read curated reference documents.",
+  path: "/",
+});
 
 const CATEGORY_ICON_MAP = {
   "AI Writing": PenLine,
@@ -45,9 +49,38 @@ export default function HomePage() {
   const featuredRepos = GITHUB_REPOS.filter((repo) => repo.featured).slice(0, 4);
   const featuredDocuments = PUBLIC_DOCUMENTS.slice(0, 3);
   const latestGuides = GUIDES.slice(0, 4);
+  const siteRootUrl = buildAbsoluteUrl("/");
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: "miul_tech",
+        url: siteRootUrl,
+        logo: buildAbsoluteUrl("/miul%20Logo%20Maroon.svg"),
+        email: CONTACT_EMAIL,
+      },
+      {
+        "@type": "WebSite",
+        name: "miul_tech",
+        url: siteRootUrl,
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${buildAbsoluteUrl("/ai-tools")}?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
+  };
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* Hero Section */}
       <section className="border-b border-[#E5E7EB] bg-white">
         <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-20">
@@ -79,10 +112,6 @@ export default function HomePage() {
               >
                 Browse Prompts
               </Link>
-            </div>
-
-            <div className="mt-8 max-w-2xl">
-              <SampleDataNotice context="Initial directory entries and metrics are labeled sample data for UI preview until live editorial verification is completed." />
             </div>
           </div>
         </div>

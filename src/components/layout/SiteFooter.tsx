@@ -112,9 +112,9 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-10 flex flex-col gap-3 border-t border-[#E5E7EB] pt-6 text-xs text-[#64748B] sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; 2026 miul_tech. All rights reserved.</p>
+          <p>&copy; 2027 miul_tech. All rights reserved.</p>
           <p>
-            Listings include sample directory entries labeled for preview until editorial verification.
+            Independent editorial directory. Verify current terms and licensing on official provider websites.
           </p>
         </div>
       </div>

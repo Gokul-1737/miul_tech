@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { createPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Terms of Use",
   description:
     "Terms of Use governing access to miul_tech's informational directory, prompt templates, and external links.",
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (
@@ -24,14 +26,14 @@ export default function TermsPage() {
             Terms of Use
           </h1>
           <p className="mt-2 text-sm text-[#64748B]">
-            Last updated: December 2026 (Template ready for publisher legal review)
+            Last updated: January 1, 2027
           </p>
         </header>
 
         <section className="space-y-2.5">
           <h2 className="text-xl font-semibold text-[#111827]">1. Informational Purpose</h2>
           <p>
-            miul_tech provides curated summaries, prompt examples, repository references, and educational guides for general informational purposes. By accessing this website, you agree to use its content responsibly and verify critical licensing or compliance details on official third-party websites.
+            miul_tech (https://www.miultech.top) provides curated descriptions, prompt examples, repository references, downloadable checklists, and educational guides for general informational purposes. By accessing this website, you agree to use its content responsibly and verify pricing, licensing, and terms directly on official third-party websites before relying on external tools.
           </p>
         </section>
 

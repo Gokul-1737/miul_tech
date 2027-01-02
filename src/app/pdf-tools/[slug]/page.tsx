@@ -8,6 +8,7 @@ import { SampleDataNotice } from "@/components/ui/SampleDataNotice";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { PdfToolCard } from "@/components/cards/PdfToolCard";
 import { AdSlot } from "@/components/ui/AdSlot";
+import { createPageMetadata } from "@/lib/site";
 
 export function generateStaticParams() {
   return PDF_TOOLS.map((tool) => ({ slug: tool.slug }));
@@ -19,12 +20,18 @@ export async function generateMetadata(
   const { slug } = await props.params;
   const tool = getPdfToolBySlug(slug);
   if (!tool) {
-    return { title: "PDF Tool Not Found" };
+    return {
+      title: "PDF Tool Not Found",
+      robots: { index: false, follow: false },
+    };
   }
-  return {
+  return createPageMetadata({
     title: `${tool.name} — ${tool.taskCategory}`,
     description: tool.shortDescription,
-  };
+    path: `/pdf-tools/${tool.slug}`,
+    index: false,
+    follow: true,
+  });
 }
 
 export default async function PdfToolDetailPage(

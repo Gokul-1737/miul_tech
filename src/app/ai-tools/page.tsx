@@ -1,28 +1,15 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { SampleDataNotice } from "@/components/ui/SampleDataNotice";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { ToolsDirectoryClient } from "@/components/directory/ToolsDirectoryClient";
+import { createPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Discover AI Tools",
   description:
     "Explore useful AI platforms for writing, coding, image generation, video, research, and productivity.",
-};
-
-function ToolsGridFallback() {
-  return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-      {Array.from({ length: 6 }).map((_, index) => (
-        <div
-          key={index}
-          className="h-56 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-5"
-        />
-      ))}
-    </div>
-  );
-}
+  path: "/ai-tools",
+});
 
 export default function AiToolsPage() {
   return (
@@ -43,15 +30,12 @@ export default function AiToolsPage() {
         </p>
       </header>
 
-      <div className="mt-6">
-        <SampleDataNotice context="Tool listings and popularity rankings currently reflect curated sample entries pending live editorial verification." />
-      </div>
-
-      <div className="mt-6">
-        <Suspense fallback={<ToolsGridFallback />}>
-          <ToolsDirectoryClient />
-        </Suspense>
-      </div>
+      <section aria-labelledby="ai-tools-directory-heading" className="mt-8">
+        <h2 id="ai-tools-directory-heading" className="sr-only">
+          AI tools directory
+        </h2>
+        <ToolsDirectoryClient />
+      </section>
 
       <AdSlot slotId="ai-tools-directory-bottom" />
     </div>

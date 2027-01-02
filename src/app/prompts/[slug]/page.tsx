@@ -8,6 +8,8 @@ import { SampleDataNotice } from "@/components/ui/SampleDataNotice";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { PromptCard } from "@/components/cards/PromptCard";
 import { AdSlot } from "@/components/ui/AdSlot";
+import { createPageMetadata } from "@/lib/site";
+import { isPromptIndexable } from "@/lib/indexing";
 
 export function generateStaticParams() {
   return PROMPTS.map((prompt) => ({ slug: prompt.slug }));
@@ -19,12 +21,18 @@ export async function generateMetadata(
   const { slug } = await props.params;
   const prompt = getPromptBySlug(slug);
   if (!prompt) {
-    return { title: "Prompt Not Found" };
+    return {
+      title: "Prompt Not Found",
+      robots: { index: false, follow: false },
+    };
   }
-  return {
+  return createPageMetadata({
     title: prompt.title,
     description: prompt.shortDescription,
-  };
+    path: `/prompts/${prompt.slug}`,
+    index: isPromptIndexable(prompt),
+    follow: true,
+  });
 }
 
 export default async function PromptDetailPage(

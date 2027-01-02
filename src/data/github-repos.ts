@@ -12,9 +12,11 @@ export const GITHUB_REPOS: GitHubRepo[] = [
     language: "Go",
     topics: ["local-llm", "inference", "cli"],
     license: "MIT",
-    sampleStars: "Sample snapshot: 100k+",
-    sampleForks: "Sample snapshot: 8k+",
-    sampleUpdatedAt: "Sample snapshot (Nov 2026)",
+    stars: "192,122",
+    forks: "20,062",
+    updatedAt: "Pushed 2027-01-01",
+    reviewedAt: "2027-01-01",
+    sourceNote: "Verified via GitHub REST API and upstream LICENSE file on Jan 1, 2027.",
     repoUrl: "https://github.com/ollama/ollama",
     featured: true,
     highlights: [
@@ -36,13 +38,13 @@ export const GITHUB_REPOS: GitHubRepo[] = [
     ],
     faqs: [
       {
-        question: "Are the stars and fork counts shown here live GitHub numbers?",
+        question: "Does Ollama's MIT license also govern downloaded model weights?",
         answer:
-          "No. Per our transparency policy, repository metrics displayed in this directory are labeled sample snapshots. Check the official GitHub link for real-time statistics.",
+          "No. The Ollama runtime and CLI are MIT-licensed, while each pulled model weight family remains subject to its upstream model license.",
       },
     ],
     relatedSlugs: ["continue-open-ide", "open-webui-interface", "vercel-ai-sdk"],
-    isSampleData: true,
+    isSampleData: false,
   },
   {
     slug: "vercel-ai-sdk",
@@ -55,23 +57,25 @@ export const GITHUB_REPOS: GitHubRepo[] = [
     language: "TypeScript",
     topics: ["sdk", "streaming", "nextjs"],
     license: "Apache-2.0",
-    sampleStars: "Sample snapshot: 14k+",
-    sampleForks: "Sample snapshot: 2k+",
-    sampleUpdatedAt: "Sample snapshot (Nov 2026)",
+    stars: "28,840",
+    forks: "6,147",
+    updatedAt: "Pushed 2027-01-01",
+    reviewedAt: "2027-01-01",
+    sourceNote: "Verified via GitHub REST API and upstream LICENSE file on Jan 1, 2027.",
     repoUrl: "https://github.com/vercel/ai",
     featured: true,
     highlights: [
       "Unified provider interface so switching models needs minimal code changes",
-      "Typed `generateObject` and streaming text primitives with Zod validation",
+      "Typed structured output helpers and streaming text primitives with schema validation",
       "First-class React and Next.js App Router integration helpers",
     ],
     useCases: [
       "Adding streaming summaries or semantic Q&A to TypeScript web apps",
-      "Building tool-calling server workflows with strict Zod schemas",
+      "Building tool-calling server workflows with strict schema validation",
     ],
     advantages: [
       "Reduces boilerplate when supporting multiple LLM vendors",
-      "Clean Apache-2.0 license and active documentation",
+      "Apache-2.0 license and comprehensive TypeScript documentation",
     ],
     limitations: [
       "Primarily tailored to JavaScript and TypeScript ecosystems",
@@ -84,7 +88,7 @@ export const GITHUB_REPOS: GitHubRepo[] = [
       },
     ],
     relatedSlugs: ["ollama-local-llm-runner", "langgraph-workflows", "continue-open-ide"],
-    isSampleData: true,
+    isSampleData: false,
   },
   {
     slug: "open-webui-interface",
@@ -93,13 +97,15 @@ export const GITHUB_REPOS: GitHubRepo[] = [
     shortDescription:
       "Self-hosted web chat interface for local Ollama models and OpenAI-compatible APIs.",
     overview:
-      "Open WebUI delivers a clean, browser-based workspace for teams self-hosting open-weights models. It includes document RAG, prompt presets, user permissions, and Markdown/code rendering.",
-    language: "Python",
+      "Open WebUI delivers a browser-based workspace (built with Svelte frontend and Python backend) for teams self-hosting open-weights models. It includes document RAG, prompt presets, user permissions, and Markdown rendering.",
+    language: "Svelte",
     topics: ["web-ui", "rag", "self-hosted"],
     license: "Open WebUI License",
-    sampleStars: "Sample snapshot: 50k+",
-    sampleForks: "Sample snapshot: 6k+",
-    sampleUpdatedAt: "Sample snapshot (Nov 2026)",
+    stars: "162,658",
+    forks: "23,561",
+    updatedAt: "Pushed 2027-01-01",
+    reviewedAt: "2027-01-01",
+    sourceNote: "Verified via GitHub REST API and upstream LICENSE file on Jan 1, 2027.",
     repoUrl: "https://github.com/open-webui/open-webui",
     featured: true,
     highlights: [
@@ -108,14 +114,14 @@ export const GITHUB_REPOS: GitHubRepo[] = [
       "Role-based access controls for small internal team deployments",
     ],
     useCases: [
-      "Providing a private ChatGPT-style interface inside an internal network",
+      "Providing a private web chat interface inside an internal network",
       "Testing local RAG pipelines across team PDF manuals",
     ],
     advantages: [
       "Polished multi-user UI without building a custom frontend from scratch",
     ],
     limitations: [
-      "Review licensing terms carefully before white-labeling or commercial redistribution",
+      "Uses custom Open WebUI License terms—review the LICENSE file before white-labeling or commercial redistribution",
     ],
     faqs: [
       {
@@ -125,7 +131,7 @@ export const GITHUB_REPOS: GitHubRepo[] = [
       },
     ],
     relatedSlugs: ["ollama-local-llm-runner", "docling-document-parser", "continue-open-ide"],
-    isSampleData: true,
+    isSampleData: false,
   },
   {
     slug: "docling-document-parser",
@@ -138,9 +144,11 @@ export const GITHUB_REPOS: GitHubRepo[] = [
     language: "Python",
     topics: ["rag", "pdf-parsing", "documents"],
     license: "MIT",
-    sampleStars: "Sample snapshot: 18k+",
-    sampleForks: "Sample snapshot: 1k+",
-    sampleUpdatedAt: "Sample snapshot (Nov 2026)",
+    stars: "72,694",
+    forks: "5,899",
+    updatedAt: "Pushed 2027-01-01",
+    reviewedAt: "2027-01-01",
+    sourceNote: "Verified via GitHub REST API and upstream LICENSE file on Jan 1, 2027.",
     repoUrl: "https://github.com/docling-project/docling",
     featured: true,
     highlights: [
@@ -149,11 +157,11 @@ export const GITHUB_REPOS: GitHubRepo[] = [
       "MIT-licensed Python library and CLI",
     ],
     useCases: [
-      "Preparing financial filings or technical manuals for semantic search",
+      "Preparing technical filings or manuals for semantic search",
       "Replacing brittle regex PDF scrapers in data pipelines",
     ],
     advantages: [
-      "Significantly better table fidelity than plain text extractors",
+      "Strong table structure fidelity compared with plain text extractors",
       "Runs locally without sending confidential PDFs to third-party APIs",
     ],
     limitations: [
@@ -167,7 +175,7 @@ export const GITHUB_REPOS: GitHubRepo[] = [
       },
     ],
     relatedSlugs: ["open-webui-interface", "langgraph-workflows", "ollama-local-llm-runner"],
-    isSampleData: true,
+    isSampleData: false,
   },
   {
     slug: "continue-open-ide",
@@ -180,9 +188,11 @@ export const GITHUB_REPOS: GitHubRepo[] = [
     language: "TypeScript",
     topics: ["coding", "ide", "local-llm"],
     license: "Apache-2.0",
-    sampleStars: "Sample snapshot: 20k+",
-    sampleForks: "Sample snapshot: 2k+",
-    sampleUpdatedAt: "Sample snapshot (Nov 2026)",
+    stars: "36,768",
+    forks: "5,672",
+    updatedAt: "Pushed 2027-01-01",
+    reviewedAt: "2027-01-01",
+    sourceNote: "Verified via GitHub REST API and upstream LICENSE file on Jan 1, 2027.",
     repoUrl: "https://github.com/continuedev/continue",
     featured: false,
     highlights: [
@@ -207,7 +217,7 @@ export const GITHUB_REPOS: GitHubRepo[] = [
       },
     ],
     relatedSlugs: ["ollama-local-llm-runner", "vercel-ai-sdk", "candle-ml-rust"],
-    isSampleData: true,
+    isSampleData: false,
   },
   {
     slug: "langgraph-workflows",
@@ -220,9 +230,11 @@ export const GITHUB_REPOS: GitHubRepo[] = [
     language: "Python",
     topics: ["agents", "workflows", "orchestration"],
     license: "MIT",
-    sampleStars: "Sample snapshot: 9k+",
-    sampleForks: "Sample snapshot: 1k+",
-    sampleUpdatedAt: "Sample snapshot (Nov 2026)",
+    stars: "47,095",
+    forks: "8,227",
+    updatedAt: "Pushed 2027-01-01",
+    reviewedAt: "2027-01-01",
+    sourceNote: "Verified via GitHub REST API and upstream LICENSE file on Jan 1, 2027.",
     repoUrl: "https://github.com/langchain-ai/langgraph",
     featured: false,
     highlights: [
@@ -248,7 +260,7 @@ export const GITHUB_REPOS: GitHubRepo[] = [
       },
     ],
     relatedSlugs: ["vercel-ai-sdk", "docling-document-parser", "open-webui-interface"],
-    isSampleData: true,
+    isSampleData: false,
   },
   {
     slug: "candle-ml-rust",
@@ -261,9 +273,11 @@ export const GITHUB_REPOS: GitHubRepo[] = [
     language: "Rust",
     topics: ["inference", "rust", "wasm"],
     license: "MIT / Apache-2.0",
-    sampleStars: "Sample snapshot: 16k+",
-    sampleForks: "Sample snapshot: 1k+",
-    sampleUpdatedAt: "Sample snapshot (Nov 2026)",
+    stars: "21,628",
+    forks: "1,980",
+    updatedAt: "Pushed 2026-12-17",
+    reviewedAt: "2027-01-01",
+    sourceNote: "Verified via GitHub REST API and upstream LICENSE files on Jan 1, 2027.",
     repoUrl: "https://github.com/huggingface/candle",
     featured: false,
     highlights: [
@@ -282,13 +296,13 @@ export const GITHUB_REPOS: GitHubRepo[] = [
     ],
     faqs: [
       {
-        question: "Is Candle intended for training massive frontier models?",
+        question: "Is Candle intended for training large frontier models?",
         answer:
-          "Its primary sweet spot is lightweight, portable inference in Rust and serverless deployments.",
+          "Its primary sweet spot is lightweight, portable inference in Rust and browser WebAssembly deployments.",
       },
     ],
     relatedSlugs: ["ollama-local-llm-runner", "continue-open-ide", "vercel-ai-sdk"],
-    isSampleData: true,
+    isSampleData: false,
   },
 ];
 

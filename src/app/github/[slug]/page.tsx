@@ -4,10 +4,11 @@ import { ArrowUpRight, CheckCircle2, GitFork, MinusCircle, Scale, Star } from "l
 import { GITHUB_REPOS, getRepoBySlug } from "@/data/github-repos";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
-import { SampleDataNotice } from "@/components/ui/SampleDataNotice";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { RepoCard } from "@/components/cards/RepoCard";
 import { AdSlot } from "@/components/ui/AdSlot";
+import { createPageMetadata } from "@/lib/site";
+import { isRepoIndexable } from "@/lib/indexing";
 
 export function generateStaticParams() {
   return GITHUB_REPOS.map((repo) => ({ slug: repo.slug }));
@@ -19,12 +20,18 @@ export async function generateMetadata(
   const { slug } = await props.params;
   const repo = getRepoBySlug(slug);
   if (!repo) {
-    return { title: "Repository Not Found" };
+    return {
+      title: "Repository Not Found",
+      robots: { index: false, follow: false },
+    };
   }
-  return {
+  return createPageMetadata({
     title: `${repo.owner}/${repo.name} — Open Source Resource`,
     description: repo.shortDescription,
-  };
+    path: `/github/${repo.slug}`,
+    index: isRepoIndexable(repo),
+    follow: true,
+  });
 }
 
 export default async function GitHubDetailPage(
@@ -76,10 +83,6 @@ export default async function GitHubDetailPage(
               {repo.shortDescription}
             </p>
           </header>
-
-          {repo.isSampleData && (
-            <SampleDataNotice context="Star counts, forks, and update markers below are labeled sample snapshots rather than live GitHub API pulls. Inspect the upstream repository directly for current release status and license text." />
-          )}
 
           <ShareButton
             title={`${repo.owner}/${repo.name}`}
@@ -159,7 +162,7 @@ export default async function GitHubDetailPage(
               Repository Metadata
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-[#64748B]">
-              External open-source project. Always inspect repository code and LICENSE files before production use.
+              {repo.sourceNote}
             </p>
 
             <a
@@ -185,17 +188,21 @@ export default async function GitHubDetailPage(
                 <dt className="inline-flex items-center gap-1 text-[#64748B]">
                   <Star className="size-3.5" aria-hidden="true" /> Stars
                 </dt>
-                <dd className="font-medium text-[#111827] tabular-nums">{repo.sampleStars}</dd>
+                <dd className="font-medium text-[#111827] tabular-nums">{repo.stars}</dd>
               </div>
               <div className="flex items-center justify-between py-3">
                 <dt className="inline-flex items-center gap-1 text-[#64748B]">
                   <GitFork className="size-3.5" aria-hidden="true" /> Forks
                 </dt>
-                <dd className="font-medium text-[#111827] tabular-nums">{repo.sampleForks}</dd>
+                <dd className="font-medium text-[#111827] tabular-nums">{repo.forks}</dd>
               </div>
               <div className="flex items-center justify-between py-3">
-                <dt className="text-[#64748B]">Updated</dt>
-                <dd className="font-medium text-[#111827]">{repo.sampleUpdatedAt}</dd>
+                <dt className="text-[#64748B]">Activity</dt>
+                <dd className="font-medium text-[#111827]">{repo.updatedAt}</dd>
+              </div>
+              <div className="flex items-center justify-between py-3">
+                <dt className="text-[#64748B]">Reviewed</dt>
+                <dd className="font-medium text-[#111827] tabular-nums">{repo.reviewedAt}</dd>
               </div>
             </dl>
           </div>

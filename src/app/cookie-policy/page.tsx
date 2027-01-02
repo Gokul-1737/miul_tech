@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { createPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Cookie Information",
   description:
     "How miul_tech uses essential storage and how third-party advertising cookies work if AdSense is enabled.",
-};
+  path: "/cookie-policy",
+});
 
 export default function CookiePolicyPage() {
   return (
@@ -24,7 +26,7 @@ export default function CookiePolicyPage() {
             Cookie Information
           </h1>
           <p className="mt-2 text-sm text-[#64748B]">
-            Last updated: December 2026
+            Last updated: January 1, 2027
           </p>
         </header>
 
@@ -43,9 +45,9 @@ export default function CookiePolicyPage() {
         </section>
 
         <section className="space-y-2.5">
-          <h2 className="text-xl font-semibold text-[#111827]">3. Advertising Cookies (When Enabled)</h2>
+          <h2 className="text-xl font-semibold text-[#111827]">3. Analytics &amp; Advertising Cookies (When Enabled)</h2>
           <p>
-            If Google AdSense is activated after publisher approval, Google may set advertising cookies to measure ad delivery and show relevant ads. Where required by law (such as in the EEA or UK), a consent banner must be presented before non-essential advertising cookies are set.
+            When Google Analytics, Google Ads conversion measurement, or Google AdSense is enabled via site configuration, Google may use cookies or storage signals to measure campaign performance or deliver relevant ads. In regions requiring consent (such as the EEA, UK, and Switzerland), consent defaults remain denied for non-essential storage until granted through an active consent banner.
           </p>
         </section>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { RotateCcw } from "lucide-react";
 import { AI_TOOLS, TOOL_CATEGORIES } from "@/data/ai-tools";
@@ -18,37 +18,45 @@ const SOURCE_OPTIONS: Array<"All" | SourceStatus> = [
   "Proprietary",
 ];
 
-type SortOption = "popular" | "name" | "updated";
+type SortOption = "featured" | "name" | "updated";
+
+function ToolsUrlSync({
+  onSync,
+}: {
+  onSync: (query: string, categoryParam: string | null) => void;
+}) {
+  const searchParams = useSearchParams();
+  const searchKey = searchParams.toString();
+  const prevSearchKeyRef = useRef("");
+
+  useEffect(() => {
+    if (searchKey === prevSearchKeyRef.current) return;
+    prevSearchKeyRef.current = searchKey;
+    onSync(searchParams.get("q") ?? "", searchParams.get("category"));
+  }, [searchKey, searchParams, onSync]);
+
+  return null;
+}
 
 export function ToolsDirectoryClient() {
-  const searchParams = useSearchParams();
-  const initialQuery = searchParams.get("q") ?? "";
-  const initialCategoryParam = searchParams.get("category");
-
-  const validCategory = TOOL_CATEGORIES.some((c) => c.name === initialCategoryParam)
-    ? (initialCategoryParam as ToolCategory)
-    : "All";
-
-  const [query, setQuery] = useState(initialQuery);
-  const [category, setCategory] = useState<"All" | ToolCategory>(validCategory);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<"All" | ToolCategory>("All");
   const [sourceStatus, setSourceStatus] = useState<"All" | SourceStatus>("All");
-  const [sortBy, setSortBy] = useState<SortOption>("popular");
+  const [sortBy, setSortBy] = useState<SortOption>("featured");
   const [currentPage, setCurrentPage] = useState(1);
 
-  const searchKey = searchParams.toString();
-  const [prevSearchKey, setPrevSearchKey] = useState(searchKey);
-  if (searchKey !== prevSearchKey) {
-    setPrevSearchKey(searchKey);
-    const nextQ = searchParams.get("q") ?? "";
-    const nextCat = searchParams.get("category");
-    setQuery(nextQ);
-    setCategory(
-      nextCat && TOOL_CATEGORIES.some((c) => c.name === nextCat)
-        ? (nextCat as ToolCategory)
-        : "All",
-    );
-    setCurrentPage(1);
-  }
+  const handleUrlSync = useCallback(
+    (nextQ: string, nextCat: string | null) => {
+      setQuery(nextQ);
+      setCategory(
+        nextCat && TOOL_CATEGORIES.some((c) => c.name === nextCat)
+          ? (nextCat as ToolCategory)
+          : "All",
+      );
+      setCurrentPage(1);
+    },
+    [],
+  );
 
   const filteredTools = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -66,7 +74,7 @@ export function ToolsDirectoryClient() {
     return [...matched].sort((a, b) => {
       if (sortBy === "name") return a.name.localeCompare(b.name);
       if (sortBy === "updated") return b.updatedAt.localeCompare(a.updatedAt);
-      return b.popularityScore - a.popularityScore;
+      return a.editorialOrder - b.editorialOrder;
     });
   }, [query, category, sourceStatus, sortBy]);
 
@@ -81,7 +89,7 @@ export function ToolsDirectoryClient() {
     setQuery("");
     setCategory("All");
     setSourceStatus("All");
-    setSortBy("popular");
+    setSortBy("featured");
     setCurrentPage(1);
   }
 
@@ -90,6 +98,9 @@ export function ToolsDirectoryClient() {
 
   return (
     <div className="space-y-6">
+      <Suspense fallback={null}>
+        <ToolsUrlSync onSync={handleUrlSync} />
+      </Suspense>
       {/* Search & Controls */}
       <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-4 sm:p-5 space-y-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
@@ -141,9 +152,9 @@ export function ToolsDirectoryClient() {
                 }}
                 className="min-h-11 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm text-[#111827] focus:border-[#2563EB] focus:outline-none"
               >
-                <option value="popular">Sort: Popular</option>
+                <option value="featured">Sort: Featured</option>
                 <option value="name">Sort: Name (A–Z)</option>
-                <option value="updated">Sort: Recently Updated</option>
+                <option value="updated">Sort: Recently Reviewed</option>
               </select>
             </div>
           </div>

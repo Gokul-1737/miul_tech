@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
@@ -9,12 +9,11 @@ export const size = {
 
 export const contentType = "image/png";
 
-export default async function AppleIcon() {
-  const svgBuffer = await readFile(
-    join(process.cwd(), "public", "miul Logo Maroon.svg"),
-  );
-  const dataUri = `data:image/svg+xml;base64,${svgBuffer.toString("base64")}`;
+const LOGO_DATA_URI = `data:image/svg+xml;base64,${readFileSync(
+  join(process.cwd(), "public", "miul Logo Maroon.svg"),
+).toString("base64")}`;
 
+export default function AppleIcon() {
   return new ImageResponse(
     (
       <div
@@ -30,7 +29,7 @@ export default async function AppleIcon() {
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={dataUri}
+          src={LOGO_DATA_URI}
           alt="miul"
           width={144}
           height={47}

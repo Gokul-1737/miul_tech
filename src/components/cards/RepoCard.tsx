@@ -8,6 +8,7 @@ const LANGUAGE_DOT: Record<GitHubRepo["language"], string> = {
   TypeScript: "bg-[#111827]",
   Rust: "bg-[#64748B]",
   Go: "bg-[#84CC16]",
+  Svelte: "bg-[#2563EB]",
 };
 
 export function RepoCard({ repo }: { repo: GitHubRepo }) {
@@ -57,11 +58,11 @@ export function RepoCard({ repo }: { repo: GitHubRepo }) {
         <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#64748B] tabular-nums">
           <span className="inline-flex items-center gap-1">
             <Star className="size-3.5 text-[#64748B]" aria-hidden="true" />
-            <span>{repo.sampleStars}</span>
+            <span>{repo.stars}</span>
           </span>
           <span className="inline-flex items-center gap-1">
             <GitFork className="size-3.5 text-[#64748B]" aria-hidden="true" />
-            <span>{repo.sampleForks}</span>
+            <span>{repo.forks}</span>
           </span>
           <span className="inline-flex items-center gap-1">
             <Scale className="size-3.5 text-[#64748B]" aria-hidden="true" />
@@ -70,7 +71,7 @@ export function RepoCard({ repo }: { repo: GitHubRepo }) {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[11px] text-[#64748B]">{repo.sampleUpdatedAt}</span>
+          <span className="text-[11px] text-[#64748B]">{repo.updatedAt}</span>
           <div className="flex items-center gap-1.5">
             <Link
               href={`/github/${repo.slug}`}
